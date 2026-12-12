@@ -71,14 +71,16 @@ error[uncertain] bad/sneaky-unwrap: body step 1 (host/uncertain.at_least): `host
 
 ## Install
 
-You need Rust 1.88 or newer ([rustup.rs](https://rustup.rs)).
+Download a prebuilt binary for Linux, macOS (Intel or Apple silicon) or Windows from the [latest release](https://github.com/yablokolabs/graft/releases/latest), with checksums in `SHA256SUMS`.
+
+Or install from [crates.io](https://crates.io/crates/graft-lang) with Rust 1.88 or newer ([rustup.rs](https://rustup.rs)):
 
 ```sh
-cargo install --git https://github.com/yablokolabs/graft --locked
+cargo install graft-lang --locked
 graft --version
 ```
 
-The crate's name on crates.io will be `graft-lang` (`graft` there is an unrelated project); the command it installs is `graft`.
+The crate is called `graft-lang` because `graft` on crates.io is an unrelated project. The command it installs is `graft`, and the library is imported as `graft`.
 
 Or build from a clone:
 
@@ -290,7 +292,6 @@ These are true today, and each is a reason to read the code before trusting it w
 - **Expressions compare; they do not compute.** Contracts and properties have `== != < <= > >=`, `in`, `and`, `or`, `not` and accessors, but no arithmetic.
 - **Property tests do not shrink.** A failure reports the seed and the input it failed on, not a minimal one. Generated named types (such as `Label`) are random words.
 - **`datetime.parse` knows UTC and numeric offsets only**, not named zones like `Europe/London`.
-- **Not yet published.** There is no crates.io release and there are no prebuilt binaries; install from Git as above.
 - **Young code.** One team wrote it, nobody has audited it, and it has no users in production yet.
 
 The full design is in [`docs/spec.md`](docs/spec.md). The human view differs a little from the sketch in the spec so that it can be turned back into the exact canonical form.
