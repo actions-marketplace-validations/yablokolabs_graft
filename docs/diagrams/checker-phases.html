@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graft · What graft check looks at, in order</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+      letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Checker · Graft</p>
+    <h1>What graft check looks at, in order</h1>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="checker-phases-title checker-phases-desc">
+      <title id="checker-phases-title">What graft check looks at, in order</title>
+      <desc id="checker-phases-desc">The eight phases of graft check: load, canonical form, name resolution, holes, effects, uncertain values, example checks and contracts, with holes and uncertain values as the phases specific to AI-written code.</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+        </pattern>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+  <line x1="140" y1="144" x2="156" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="260" y1="144" x2="276" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="380" y1="144" x2="396" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="500" y1="144" x2="516" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="620" y1="144" x2="636" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="740" y1="144" x2="756" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="860" y1="144" x2="876" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Node: Load -->
+  <rect x="36" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="36" y="112" width="104" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="44" y="120" width="32" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+  <text x="60" y="129" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LOAD</text>
+  <text x="88" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Load</text>
+  <text x="88" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">no · 2:30 · dupes</text>
+  <!-- Node: Canonical -->
+  <rect x="156" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="156" y="112" width="104" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="164" y="120" width="40" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+  <text x="184" y="129" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CANON</text>
+  <text x="208" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Canonical</text>
+  <text x="208" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">one spelling</text>
+  <!-- Node: Resolve -->
+  <rect x="276" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="276" y="112" width="104" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="284" y="120" width="40" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+  <text x="304" y="129" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NAMES</text>
+  <text x="328" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Resolve</text>
+  <text x="328" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">names · cycles</text>
+  <!-- Node: Holes -->
+  <rect x="396" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="396" y="112" width="104" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+  <rect x="404" y="120" width="32" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+  <text x="420" y="129" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">HOLE</text>
+  <text x="448" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Holes</text>
+  <text x="448" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">open choices</text>
+  <!-- Node: Effects -->
+  <rect x="516" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="516" y="112" width="104" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="524" y="120" width="20" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="534" y="129" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FX</text>
+  <text x="568" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Effects</text>
+  <text x="568" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">net · llm · money</text>
+  <!-- Node: Uncertain -->
+  <rect x="636" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="636" y="112" width="104" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+  <rect x="644" y="120" width="40" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+  <text x="664" y="129" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GUESS</text>
+  <text x="688" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Uncertain</text>
+  <text x="688" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">guesses ≠ facts</text>
+  <!-- Node: Checks -->
+  <rect x="756" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="756" y="112" width="104" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="764" y="120" width="20" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="774" y="129" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EX</text>
+  <text x="808" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Checks</text>
+  <text x="808" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">examples conform</text>
+  <!-- Node: Contracts -->
+  <rect x="876" y="112" width="104" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="876" y="112" width="104" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="884" y="120" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="900" y="129" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PROM</text>
+  <text x="928" y="148" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Contracts</text>
+  <text x="928" y="164" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">promises hold</text>
+  <text x="36" y="72" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">STRUCTURE</text>
+  <line x1="36" y1="80" x2="380" y2="80" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+  <text x="396" y="72" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">AI-SPECIFIC</text>
+  <line x1="396" y1="80" x2="740" y2="80" stroke="rgba(191,69,32,0.40)" stroke-width="0.8"/>
+  <text x="756" y="72" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">BEHAVIOUR</text>
+  <line x1="756" y1="80" x2="980" y2="80" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+
+  <!-- Legend strip -->
+  <line x1="40" y1="216" x2="960" y2="216" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+  <text x="40" y="232" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+  <rect x="40" y="248" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+  <text x="60" y="256" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Catches what plain code hides</text>
+  <rect x="244" y="248" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <text x="264" y="256" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Shape of the file</text>
+  <rect x="388" y="248" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="408" y="256" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Meaning of the unit</text>
+  <line x1="540" y1="254" x2="568" y2="254" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="576" y="256" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Phase order</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

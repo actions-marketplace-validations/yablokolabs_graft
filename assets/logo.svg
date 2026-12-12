@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="graft-logo-title">
+  <title id="graft-logo-title">Graft</title>
+  <g transform="translate(40,32) scale(0.5)">
+    <rect width="512" height="512" rx="112" fill="#2d3142"/>
+    <path d="M188 424 V96" fill="none" stroke="#f5f5f5" stroke-width="44" stroke-linecap="round"/>
+    <path d="M188 300 C 188 228, 240 196, 316 196 H 340" fill="none" stroke="#e0603a" stroke-width="44" stroke-linecap="round"/>
+    <circle cx="188" cy="300" r="40" fill="#2d3142" stroke="#f5f5f5" stroke-width="20"/>
+  </g>
+  <text x="344" y="196" fill="#2d3142" font-family="'Geist', 'Inter', sans-serif" font-weight="600" font-size="148" letter-spacing="-4">graft</text>
+  <text x="350" y="252" fill="#4f5d75" font-family="'Geist Mono', monospace" font-size="30" letter-spacing="2">a program form for code that AI writes</text>
+</svg>
