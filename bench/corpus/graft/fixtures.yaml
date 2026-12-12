@@ -1,0 +1,14 @@
+# Recorded answers for the model call, matched on exact arguments.
+host/llm.classify:
+  - in:
+      labels: [cancel, outage, refund, other]
+      text: "please cancel my plan"
+    out: {confidence: 0.94, value: cancel}
+  - in:
+      labels: [cancel, outage, refund, other]
+      text: "the app is down again"
+    out: {confidence: 0.81, value: outage}
+  - in:
+      labels: [cancel, outage, refund, other]
+      text: "i want my money back, maybe"
+    out: {confidence: 0.55, value: refund}

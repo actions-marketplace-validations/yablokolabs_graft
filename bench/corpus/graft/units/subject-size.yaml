@@ -1,0 +1,35 @@
+body:
+  - args:
+      text: $.subject
+    as: c
+    call: desk/clean
+  - args:
+      text: $c
+    as: size
+    call: host/text.length
+checks:
+  - in:
+      subject: "  Refund please "
+    out:
+      size: 13
+  - expect: "size <= subject.length"
+    for_all:
+      subject: String
+contract:
+  - "size >= 0"
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/subject-size
+iface: "sha256:5005b433b5dfa89478e46bbcb0243116c08c936182c76c6a8c5025ecfb936713"
+in:
+  subject: String
+out:
+  size: Int

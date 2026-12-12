@@ -1,0 +1,40 @@
+body:
+  - args:
+      a: $.tier
+      b: 10
+    as: weighted
+    call: host/math.mul
+  - args:
+      a: $weighted
+      b: $.age_hours
+    as: score
+    call: host/math.add
+checks:
+  - in:
+      age_hours: 5
+      tier: 3
+    out:
+      score: 35
+  - in:
+      age_hours: 2
+      tier: 0
+    out:
+      score: 2
+contract: []
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/priority
+iface: "sha256:335277285af563ed6e9615335762b3daf5e50253916057cbc8b985c4d6519520"
+in:
+  age_hours: Int
+  tier: Int
+out:
+  score: Int

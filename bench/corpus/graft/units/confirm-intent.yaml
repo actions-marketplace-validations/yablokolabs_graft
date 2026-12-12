@@ -1,0 +1,41 @@
+body:
+  args:
+    fallback: other
+    min_confidence: $.min_confidence
+    value: $.guess
+  call: host/uncertain.at_least
+checks:
+  - in:
+      guess:
+        confidence: 0.94
+        value: cancel
+      min_confidence: 0.8
+    out:
+      intent: cancel
+  - in:
+      guess:
+        confidence: 0.55
+        value: refund
+      min_confidence: 0.8
+    out:
+      intent: other
+contract:
+  - "intent in (cancel, outage, refund, other)"
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/confirm-intent
+iface: "sha256:f01ae825074a313054cfade609d21b5bffd113bb50ea839812b00297cc0925f5"
+in:
+  guess: Uncertain<Label>
+  min_confidence: Confidence
+out:
+  intent: Label
+unwraps: true

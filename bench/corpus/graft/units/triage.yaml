@@ -1,0 +1,53 @@
+body:
+  - args:
+      text: $.body
+    as: g
+    call: desk/guess-intent
+  - args:
+      guess: $g
+      min_confidence: $hole.threshold
+    as: intent
+    call: desk/confirm-intent
+  - args:
+      age_hours: $.age_hours
+      tier: $.tier
+    as: score
+    call: desk/priority
+checks:
+  - in:
+      age_hours: 1
+      body: "Please cancel my plan"
+      tier: 2
+    out:
+      intent: cancel
+      score: 21
+contract:
+  - "intent in (cancel, outage, refund, other)"
+effects:
+  clock: false
+  cost:
+    usd: 0.00015
+  llm:
+    model: any
+    yields: Uncertain<Label>
+  money: false
+  net: true
+  random: false
+  read: []
+  write: []
+holes:
+  - id: threshold
+    options:
+      - 0.7
+      - 0.9
+    reason: "no data yet on what a wrong route costs"
+    type: Confidence
+id: desk/triage
+iface: "sha256:ba0509d6040661986f8679204a1e3616cedacb3962481a6a35bf9002030b25df"
+in:
+  age_hours: Int
+  body: String
+  tier: Int
+out:
+  intent: Label
+  score: Int

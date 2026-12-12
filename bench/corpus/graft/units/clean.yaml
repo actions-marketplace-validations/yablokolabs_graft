@@ -1,0 +1,35 @@
+body:
+  - args:
+      text: $.text
+    as: trimmed
+    call: host/text.trim
+  - args:
+      text: $trimmed
+    as: clean
+    call: host/text.lower
+checks:
+  - in:
+      text: "  Please Cancel  "
+    out:
+      clean: "please cancel"
+  - expect: "clean.length <= text.length"
+    for_all:
+      text: String
+contract:
+  - "clean.length <= text.length"
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/clean
+iface: "sha256:6c69a89cbf67738c9f7a361cacb64999462190bc02e455eaa56c0420173b19a4"
+in:
+  text: String
+out:
+  clean: String

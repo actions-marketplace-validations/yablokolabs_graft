@@ -1,0 +1,7 @@
+[tool.mypy]
+strict = true
+packages = ["desk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

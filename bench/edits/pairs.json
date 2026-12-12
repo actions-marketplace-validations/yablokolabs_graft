@@ -1,0 +1,1622 @@
+[
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T02",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T03",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T04",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T06",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T07",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T08",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T09",
+  "line_conflict_files": [
+   "graft/fixtures.yaml",
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/fixtures.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T01",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/fixtures.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/fixtures.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T03",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T04",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T06",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T07",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T08",
+  "line_conflict_files": [
+   "graft/units/priority.yaml",
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/priority.yaml",
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T09",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T02",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T04",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T06",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T07",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T08",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T09",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T03",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T06",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T07",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T08",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T09",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T04",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T05",
+  "b": "T06",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T05",
+  "b": "T07",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T05",
+  "b": "T08",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T05",
+  "b": "T09",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T05",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T05",
+  "b": "T11",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T05",
+  "b": "T12",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T06",
+  "b": "T07",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T06",
+  "b": "T08",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T06",
+  "b": "T09",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T06",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T06",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T06",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T07",
+  "b": "T08",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T07",
+  "b": "T09",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T07",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T07",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T07",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T08",
+  "b": "T09",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T08",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T08",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T08",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T09",
+  "b": "T10",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T09",
+  "b": "T11",
+  "line_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T09",
+  "b": "T12",
+  "line_conflict_files": [
+   "graft/fixtures.yaml",
+   "graft/units/triage.yaml"
+  ],
+  "field_conflict_files": [
+   "graft/fixtures.yaml",
+   "graft/units/triage.yaml"
+  ],
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T10",
+  "b": "T11",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T10",
+  "b": "T12",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "graft",
+  "a": "T11",
+  "b": "T12",
+  "line_conflict_files": [],
+  "field_conflict_files": [],
+  "clean": true,
+  "checks_pass": false,
+  "checks_failure": "graft fmt units: error: units/triage.yaml:42:13: `checks[2].out`: example is missing `out.refund_hint`"
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T02",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T03",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T04",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T06",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T07",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T08",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T09",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T01",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/desk/host.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T03",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T04",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T06",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T07",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T08",
+  "line_conflict_files": [
+   "python/desk/priority.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T09",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T02",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T04",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T06",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T07",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T08",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T09",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T03",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T05",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T06",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T07",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T08",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T09",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T04",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T05",
+  "b": "T06",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T05",
+  "b": "T07",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T05",
+  "b": "T08",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T05",
+  "b": "T09",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T05",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T05",
+  "b": "T11",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T05",
+  "b": "T12",
+  "line_conflict_files": [],
+  "field_conflict_files": null,
+  "clean": true,
+  "checks_pass": true,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T06",
+  "b": "T07",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T06",
+  "b": "T08",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T06",
+  "b": "T09",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T06",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T06",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T06",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T07",
+  "b": "T08",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T07",
+  "b": "T09",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T07",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T07",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T07",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T08",
+  "b": "T09",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T08",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T08",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T08",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T09",
+  "b": "T10",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T09",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/desk/triage.py",
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T09",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T10",
+  "b": "T11",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T10",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ },
+ {
+  "form": "python",
+  "a": "T11",
+  "b": "T12",
+  "line_conflict_files": [
+   "python/tests/test_desk.py"
+  ],
+  "field_conflict_files": null,
+  "clean": false,
+  "checks_pass": null,
+  "checks_failure": ""
+ }
+]

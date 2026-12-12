@@ -1,0 +1,31 @@
+body:
+  args:
+    text: $.raw
+    zone: UTC
+  call: host/datetime.parse
+checks:
+  - in:
+      raw: "2026-12-12T09:30:00Z"
+    out:
+      at: "2026-12-12T09:30:00Z"
+  - expect: "at.length == 20"
+    for_all:
+      raw: String<iso8601>
+contract:
+  - "at.second == raw.second"
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/received
+iface: "sha256:3782831269ca520ee72bf05dc0711c36b452edd3c5679a6b40cff42fd75b22e2"
+in:
+  raw: String<iso8601>
+out:
+  at: Time<UTC>

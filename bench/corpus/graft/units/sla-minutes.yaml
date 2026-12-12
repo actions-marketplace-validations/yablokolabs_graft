@@ -1,0 +1,31 @@
+body:
+  args:
+    a: $.hours
+    b: 60
+  call: host/math.mul
+checks:
+  - in:
+      hours: 4
+    out:
+      minutes: 240
+  - in:
+      hours: 0
+    out:
+      minutes: 0
+contract: []
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/sla-minutes
+iface: "sha256:3a8efbdd96b41f3d5a0f7df93e3c52b4cdbaf62ea02421164eb75ec2b75547bf"
+in:
+  hours: Int
+out:
+  minutes: Int

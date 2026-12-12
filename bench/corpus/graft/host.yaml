@@ -1,0 +1,60 @@
+# Functions the host provides. Graft checks every call against these.
+host/datetime.parse:
+  in:
+    text: String
+    zone: String
+  out: Time<UTC>
+  effects: {}
+host/text.trim:
+  in:
+    text: String
+  out: String
+  effects: {}
+host/text.lower:
+  in:
+    text: String
+  out: String
+  effects: {}
+host/text.contains:
+  in:
+    part: String
+    text: String
+  out: Bool
+  effects: {}
+host/text.length:
+  in:
+    text: String
+  out: Int
+  effects: {}
+host/math.add:
+  in:
+    a: Int
+    b: Int
+  out: Int
+  effects: {}
+host/math.mul:
+  in:
+    a: Int
+    b: Int
+  out: Int
+  effects: {}
+host/llm.classify:
+  in:
+    labels: List<Label>
+    text: String
+  out: Uncertain<Label>
+  effects:
+    cost:
+      usd: 0.00015
+    llm:
+      model: any
+      yields: Uncertain<Label>
+    net: true
+host/uncertain.at_least:
+  in:
+    fallback: Label
+    min_confidence: Confidence
+    value: Uncertain<Label>
+  out: Label
+  unwraps: true
+  effects: {}

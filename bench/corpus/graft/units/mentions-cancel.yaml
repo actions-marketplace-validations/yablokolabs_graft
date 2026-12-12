@@ -1,0 +1,36 @@
+body:
+  - args:
+      text: $.text
+    as: c
+    call: desk/clean
+  - args:
+      part: cancel
+      text: $c
+    as: hit
+    call: host/text.contains
+checks:
+  - in:
+      text: "Something about cancel here"
+    out:
+      hit: true
+  - in:
+      text: "Hello there"
+    out:
+      hit: false
+contract: []
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/mentions-cancel
+iface: "sha256:0503c3c39a058f7ba55977a57c74d34f4b4aa5d56489741b985b436c586a1eef"
+in:
+  text: String
+out:
+  hit: Bool

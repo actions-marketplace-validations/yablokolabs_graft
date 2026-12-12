@@ -1,0 +1,18 @@
+{
+ "graft": {
+  "pairs": 66,
+  "line_conflicts": 43,
+  "field_conflicts": 37,
+  "clean": 29,
+  "clean_but_checks_fail": 1,
+  "clean_and_pass": 28
+ },
+ "python": {
+  "pairs": 66,
+  "line_conflicts": 56,
+  "field_conflicts": 0,
+  "clean": 10,
+  "clean_but_checks_fail": 0,
+  "clean_and_pass": 10
+ }
+}

@@ -1,0 +1,41 @@
+body:
+  - args:
+      text: $.text
+    as: c
+    call: desk/clean
+  - args:
+      labels:
+        - cancel
+        - outage
+        - refund
+        - other
+      text: $c
+    as: guess
+    call: host/llm.classify
+checks:
+  - in:
+      text: "Please cancel my plan"
+    out:
+      guess:
+        confidence: 0.94
+        value: cancel
+contract: []
+effects:
+  clock: false
+  cost:
+    usd: 0.00015
+  llm:
+    model: any
+    yields: Uncertain<Label>
+  money: false
+  net: true
+  random: false
+  read: []
+  write: []
+holes: []
+id: desk/guess-intent
+iface: "sha256:71b4017d0a9006bab39333ff5fd40f3e2321632782efaddc5f31c6002c289792"
+in:
+  text: String
+out:
+  guess: Uncertain<Label>
