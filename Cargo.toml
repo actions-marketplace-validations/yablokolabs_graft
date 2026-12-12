@@ -1,5 +1,5 @@
 [package]
-name = "graft"
+name = "graft-lang"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.88"
@@ -12,6 +12,14 @@ documentation = "https://github.com/yablokolabs/graft#readme"
 exclude = ["docs/media/*", "docs/diagrams/*", "assets/*", "bench/*", "/.github"]
 keywords = ["agents", "yaml", "checker", "llm", "dsl"]
 categories = ["development-tools", "command-line-utilities"]
+
+[lib]
+name = "graft"
+path = "src/lib.rs"
+
+[[bin]]
+name = "graft"
+path = "src/main.rs"
 
 [dependencies]
 yaml-rust2 = "0.13"

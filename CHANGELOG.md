@@ -41,6 +41,12 @@ First version that runs programs, not only checks them.
 
 ### Changed
 
+- The crate is published as `graft-lang`, because `graft` on crates.io is
+  an unrelated project. The command is still `graft` and the library is
+  still imported as `graft`.
+- Releases come from a `v*` tag: CI checks the tag against Cargo.toml,
+  publishes to crates.io and makes a GitHub release with binaries for
+  Linux, macOS (Intel and Apple silicon) and Windows.
 - Dates are validated per month (no 31 April, 29 February only in leap
   years).
 - The `parse-ts` example took `String` and promised `at.year >= 1970`.

@@ -78,6 +78,8 @@ cargo install --git https://github.com/yablokolabs/graft --locked
 graft --version
 ```
 
+The crate's name on crates.io will be `graft-lang` (`graft` there is an unrelated project); the command it installs is `graft`.
+
 Or build from a clone:
 
 ```sh
