@@ -12,7 +12,8 @@
 //! - money is metered: a call that would take the run past `budget_usd` is
 //!   refused before it starts, and a unit that declares `cost.usd` may not
 //!   spend more than that, counting what it calls;
-//! - a wall-clock deadline is checked between steps.
+//! - a wall-clock deadline is checked between steps, and a process host
+//!   call still running when it passes is stopped.
 
 use std::collections::BTreeMap;
 use std::fmt;

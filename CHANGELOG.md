@@ -6,6 +6,49 @@ All notable changes to Graft are listed here. The format follows
 (0.x) may change the unit format or the CLI; `graft fmt --check` tells you
 when a file needs rewriting.
 
+## [0.2.0] - 2026-12-12
+
+Process hosts run in a sandbox, and the benchmark uses real agent edits
+and bugs we did not choose.
+
+### Added
+
+- Sandbox for `--host-cmd` programs, built from the effects of the host
+  functions they serve:
+  - a per-call time limit (`--host-timeout-ms`, default 30 s); `--timeout-ms`
+    now also stops a host call still running at the deadline. The host and
+    every process it started are stopped, and later calls report why;
+  - memory and CPU limits (`--host-memory-mb`, default 2048;
+    `--host-cpu-secs`, default 60), with the reason reported when a host is
+    killed;
+  - on Linux, Landlock and seccomp limit file reads to system directories,
+    the project and declared `read` paths, file writes to declared `write`
+    paths, and block the network unless `net: true` is declared;
+  - on macOS, `sandbox-exec` applies the same file and network rules;
+  - on Windows, a job object applies the memory and CPU limits. There is no
+    network or file sandbox on Windows, and no memory limit on macOS.
+- `graft sandbox <project>` prints what this machine will enforce.
+- `--require-sandbox` refuses to start if any protection is missing;
+  `--no-sandbox` drops the file and network sandbox but keeps the limits;
+  `--allow-read` and `--allow-write` add paths by hand.
+- Tests that run a misbehaving host (hangs, busy loops, large allocations,
+  outbound connections, reads and writes outside the project) and check
+  that each is stopped.
+- `bench/edits`: 12 pre-registered tasks done by 24 AI agents on separate
+  git branches, in Graft and in typed Python, merged pairwise with real
+  `git merge` and `graft merge` and checked again. Graft: 28 of 66 pairs
+  merge cleanly and pass; Python: 10 of 66.
+- `bench/mutants`: seven pre-registered mutation operators applied to both
+  versions. Static checkers catch 6 of 36 (Graft) and 6 of 35 (Python);
+  with tests, 28 of 36 and 29 of 35.
+
+### Changed
+
+- The README leads with the real-agent and mutation results. The simulated
+  benchmark stays in `bench/RESULTS.md`, marked as synthetic.
+- On Windows the `--host-cmd` command line is passed to `cmd.exe` as
+  written; before, quoted paths in it were mangled.
+
 ## [0.1.0] - 2026-12-12
 
 First version that runs programs, not only checks them.

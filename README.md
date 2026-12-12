@@ -23,30 +23,31 @@ Three ideas carry it:
 
 ## Proof
 
-A reproducible benchmark lives in [`examples/bench.rs`](examples/bench.rs). Every number here comes from [`bench/RESULTS.md`](bench/RESULTS.md), which the script writes.
+Every number here can be rerun from this repository. The tasks, operators and corpus were written down before any result was seen.
 
-```sh
-cargo run --release --example bench   # seed 20261212; needs git, and python3 + mypy + PyYAML for part 3
-```
+**Real agents edit the same program at once.** One support-desk program was written in Graft and in typed Python. Twelve tasks were written down first; then 24 AI coding agents (one per task per language) each changed the program on its own git branch, ran that language's checks and committed. Every pair of tasks was merged with plain `git merge`, plus `graft merge` for Graft files git could not merge, and every clean merge was checked again. ([how, and every pair](bench/edits/RESULTS.md))
 
-**Two agents edit the same program at once** (1000 simulated edit pairs on a 12-function program):
+| 66 pairs per language | Graft | Python (mypy --strict + pytest) |
+|---|---:|---:|
+| Line conflict in git | 43 | 56 |
+| Merge cleanly and pass their checks | **28 (42%)** | **10 (15%)** |
 
-| Form | Pairs that conflict |
-|---|---:|
-| Python, one module, git line merge | 154 (15.4%) |
-| Python, one file per function, git line merge | 29 (2.9%) |
-| Graft canonical files, git line merge | 17 (1.7%) |
-| Graft, field merge (`graft merge`) | **6 (0.6%)** |
+One more Graft pair merged cleanly but `graft fmt` caught that the result did not fit together. Much of Python's loss comes from one shared test file; most of Graft's comes from two tasks changing the same example check.
 
-The 6 that remain are real conflicts: both agents set the same constant to different values.
+**Bugs we did not choose.** A fixed list of seven mutation operators (change a constant, swap two arguments, skip a step, and so on) was applied everywhere it fits in both versions. ([operators](bench/mutants/OPERATORS.md), [results](bench/mutants/RESULTS.md))
 
-**Seeded bugs** (6 categories, 5 variants each): Graft flagged **30 of 30**, each in the right checker phase, with 0 false alarms on 5 clean controls. The baseline, typed Python with an `Uncertain[T]` class under `mypy --strict` plus PyYAML, flagged 5 of 30 (all in "model guess used as a decision").
+| Mutants caught | Graft | Python |
+|---|---:|---:|
+| By the static checker | 6 of 36 (17%) | 6 of 35 (17%) |
+| By checker or tests | 28 of 36 (78%) | 29 of 35 (83%) |
 
-**Same meaning, same bytes:** 4500 random spellings of 15 units gave identical canonical bytes and identical interface hashes in 4500 of 4500 cases.
+On ordinary bugs Graft does no better than typed Python. Its checks pay off on the bugs it was built for: a model's guess used as a decision, an open choice shipped by accident, an undeclared effect.
 
-**Human view round trip:** view, back to canonical, back to view gave identical bytes in 345 of 345 cases.
+**Bugs Graft was built to catch** (6 categories, 5 variants each, written to match Graft's checks): Graft flagged 30 of 30, with 0 false alarms on 5 clean controls; typed Python with an `Uncertain[T]` class flagged 5 of 30. This shows the checks work, not how often such bugs happen. ([`examples/bench.rs`](examples/bench.rs), [results](bench/RESULTS.md))
 
-**Limits.** The edits are simulated and small; real agent edits are larger and messier. The Python side uses plain `git merge-file`, and a language-aware merge tool would do better. The seeded bugs were written to match what Graft checks, so they show the checks work, not how often such bugs happen in the wild.
+**Same meaning, same bytes:** 4500 random spellings of 15 units gave identical canonical bytes and interface hashes in 4500 of 4500 cases. **Human view round trip:** 345 of 345 identical.
+
+An earlier version of this page led with a simulated merge benchmark (0.6% conflicts against 15.4%). Real agents edit more, and the gap is smaller; the simulation is still in [bench/RESULTS.md](bench/RESULTS.md) for comparison.
 
 ## See it catch a hole and a misused guess
 
@@ -128,7 +129,7 @@ While it runs, Graft checks again what `graft check` proved, so a project that s
 - a call that needs an effect the caller does not declare is refused, and only `unwraps` units may call `unwraps` host functions;
 - contract clauses are evaluated on every call;
 - `--budget-usd` refuses a call before it starts if its declared price would take spending past the budget, and stops the run if a host reports a higher real price. A unit's own `cost.usd` is a ceiling on what it and everything it calls may spend;
-- `--timeout-ms` sets a wall-clock deadline, checked between steps.
+- `--timeout-ms` sets a wall-clock deadline for the whole run. A host call that is still running when it passes is stopped.
 
 ### Host functions
 
@@ -149,6 +150,25 @@ An answer is either `ok` (with an optional real `usd` cost) or `{"id": 1, "error
 graft run examples/intent yabloko/classify-intent --input '{"text":"I want my money back"}' \
   --hole 'yabloko/classify-intent#threshold=0.7' --host-cmd 'python3 examples/intent/keyword_host.py'
 ```
+
+### Sandboxing process hosts
+
+A `--host-cmd` program is untrusted code, so Graft starts it in a sandbox built from the effects of the host functions it serves. `graft sandbox <project>` prints what will be applied on this machine.
+
+- **Time:** every call has a limit (`--host-timeout-ms`, default 30 s), and `--timeout-ms` bounds the whole run. A call that runs past either is stopped, together with every process the host started.
+- **Memory and CPU:** `--host-memory-mb` (default 2048) and `--host-cpu-secs` (default 60). A host that goes past them is killed and the run reports why.
+- **Network:** blocked unless one of the functions declares `net: true`.
+- **Files:** the host may read system directories, the project and any path a function declares in `read`, and write only to paths declared in `write`. `--allow-read` and `--allow-write` add paths by hand.
+
+| Protection | Linux | macOS | Windows |
+|---|---|---|---|
+| Call and run time limits | yes | yes | yes |
+| Memory limit | yes (rlimit) | **no** | yes (job object) |
+| CPU limit | yes (rlimit) | yes (rlimit) | yes (job object) |
+| Network blocked unless declared | yes (Landlock + seccomp) | yes (`sandbox-exec`) | **no** |
+| File reads and writes limited | yes (Landlock, kernel 5.13+) | yes (`sandbox-exec`) | **no** |
+
+Where a protection is missing Graft says so on every run. `--require-sandbox` refuses to start instead; `--no-sandbox` drops the file and network sandbox but keeps the limits. Each protection has a test that runs a host which hangs, spins, eats memory, connects out, or reads and writes where it should not, and checks that it is stopped ([`tests/sandbox.rs`](tests/sandbox.rs)).
 
 ## Test it
 
@@ -277,16 +297,16 @@ Diagrams are made with [diagram-design](https://github.com/cathrynlavery/diagram
 
 ## Status
 
-Version 0.1.0. Graft checks, runs and tests programs, and the format is stable enough to try on real work. It is not 1.0: before 1.0 a minor version may change the unit format (`graft fmt --check` tells you when). See [CHANGELOG.md](CHANGELOG.md).
+Version 0.2.0. Graft checks, runs and tests programs, and the format is stable enough to try on real work. It is not 1.0: before 1.0 a minor version may change the unit format (`graft fmt --check` tells you when). See [CHANGELOG.md](CHANGELOG.md).
 
-How it is tested: 41 tests run on Linux, macOS and Windows on every push ([CI](.github/workflows/ci.yml)), plus a build on the minimum Rust version. Six of them are property-based tests of the canonical form, the view, the parsers and the merge; CI runs them with 20,000 random cases each.
+How it is tested: 51 tests run on Linux, macOS and Windows on every push (a few sandbox tests are specific to one platform) ([CI](.github/workflows/ci.yml)), plus a build on the minimum Rust version. Six of them are property-based tests of the canonical form, the view, the parsers and the merge; CI runs them with 20,000 random cases each.
 
 ## Limits
 
 These are true today, and each is a reason to read the code before trusting it with something that matters:
 
-- **Process hosts are not sandboxed.** Graft enforces effects on every call it makes, but a program started with `--host-cmd` can reach the network or the disk whatever the unit declares. See [SECURITY.md](SECURITY.md).
-- **The deadline is checked between steps.** A host call that hangs is not interrupted.
+- **The host sandbox is uneven across platforms** (see the table above). Windows has time, memory and CPU limits but no network or file sandbox, and a host's child processes started in its first instant may escape the job; macOS has no memory limit. On Linux, Landlock needs kernel 5.13 or later, and device `ioctl` calls are not restricted. Built-in and fixture hosts run inside Graft and need no sandbox.
+- **`graft merge` works field by field, not inside list items.** Two agents changing the same example check conflict even when their changes do not overlap.
 - **`cost.time` is not enforced.** Only `cost.usd` is metered, and only as well as hosts declare and report their prices.
 - **Bodies are straight lines of calls.** There are no branches or loops inside a unit; put them in a host function or split the unit.
 - **Expressions compare; they do not compute.** Contracts and properties have `== != < <= > >=`, `in`, `and`, `or`, `not` and accessors, but no arithmetic.

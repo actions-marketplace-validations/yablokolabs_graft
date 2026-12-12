@@ -55,3 +55,25 @@ jobs:
       - run: cargo test --release --locked --test fuzz
         env:
           PROPTEST_CASES: "20000"
+
+  bench:
+    # Reruns the real-agent merge benchmark and the mutation benchmark and
+    # fails if any number in the committed results changes.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install mypy==2.3.1 pytest==9.1.1 hypothesis==6.173.2 PyYAML==6.0.3
+      - run: cargo build --release --locked
+      - name: Merge every pair of agent branches
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name ci
+          python bench/edits/merge_pairs.py
+      - name: Mutation benchmark
+        run: python bench/mutants/mutate.py
+      - name: Results match what is committed
+        run: git diff --exit-code -- bench/edits/summary.json bench/mutants/summary.json
