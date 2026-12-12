@@ -1,0 +1,14 @@
+# Recorded host calls for `graft run` and `graft test`. Each record is
+# matched on exact arguments. A real deployment answers llm.classify with
+# --host-cmd instead.
+host/llm.classify:
+  - in:
+      labels:
+        - cancel
+        - other
+        - refund
+      text: "Please stop my subscription"
+    out:
+      confidence: 0.93
+      value: cancel
+    usd: 0.00011

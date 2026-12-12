@@ -47,7 +47,8 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// All YAML files under `path` (or `path` itself), excluding `host.yaml`.
+/// All YAML files under `path` (or `path` itself), excluding `host.yaml`
+/// and `fixtures.yaml`.
 pub fn unit_files(path: &Path) -> Vec<PathBuf> {
     let mut v = Vec::new();
     if path.is_dir() {
@@ -55,7 +56,10 @@ pub fn unit_files(path: &Path) -> Vec<PathBuf> {
     } else {
         v.push(path.to_path_buf());
     }
-    v.retain(|p| p.file_name().is_none_or(|n| n != "host.yaml"));
+    v.retain(|p| {
+        p.file_name()
+            .is_none_or(|n| n != "host.yaml" && n != "fixtures.yaml")
+    });
     v
 }
 

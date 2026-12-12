@@ -6,10 +6,14 @@
 pub mod check;
 pub mod emit;
 pub mod expr;
+pub mod gen;
+pub mod host;
 pub mod merge;
 pub mod model;
 pub mod project;
+pub mod run;
 pub mod types;
+pub mod verify;
 pub mod view;
 pub mod yaml;
 

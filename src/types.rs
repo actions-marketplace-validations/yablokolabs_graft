@@ -15,7 +15,13 @@ pub enum Ty {
     /// a float in 0..=1
     Confidence,
     List(Box<Ty>),
+    /// `Map<T>`: string keys, values of type T
+    Map(Box<Ty>),
+    /// `Option<T>`: a T or `null`
+    Option(Box<Ty>),
     Uncertain(Box<Ty>),
+    /// the outputs of a unit with several outputs; never written in YAML
+    Record(BTreeMap<String, Ty>),
     /// any other name, such as `Label`; string-valued
     Named(String),
 }
@@ -48,7 +54,9 @@ impl Ty {
             ("Confidence", None) => Ty::Confidence,
             ("List", Some(t)) => Ty::List(Box::new(Ty::parse(t)?)),
             ("Uncertain", Some(t)) => Ty::Uncertain(Box::new(Ty::parse(t)?)),
-            ("Time" | "List" | "Uncertain", None) => {
+            ("Map", Some(t)) => Ty::Map(Box::new(Ty::parse(t)?)),
+            ("Option", Some(t)) => Ty::Option(Box::new(Ty::parse(t)?)),
+            ("Time" | "List" | "Uncertain" | "Map" | "Option", None) => {
                 return Err(format!("type `{name}` needs a parameter, like {name}<...>"))
             }
             (n, None) => Ty::Named(n.to_string()),
@@ -63,7 +71,8 @@ impl Ty {
     pub fn contains_uncertain(&self) -> bool {
         match self {
             Ty::Uncertain(_) => true,
-            Ty::List(t) => t.contains_uncertain(),
+            Ty::List(t) | Ty::Map(t) | Ty::Option(t) => t.contains_uncertain(),
+            Ty::Record(f) => f.values().any(Ty::contains_uncertain),
             _ => false,
         }
     }
@@ -75,6 +84,9 @@ impl Ty {
             (Ty::Str(Some(_)), Ty::Str(None)) => true,
             (Ty::Int, Ty::Float) => true,
             (Ty::List(a), Ty::List(b)) => a.assignable_to(b),
+            (Ty::Map(a), Ty::Map(b)) => a.assignable_to(b),
+            (Ty::Option(a), Ty::Option(b)) => a.assignable_to(b),
+            (a, Ty::Option(b)) => a.assignable_to(b),
             (Ty::Uncertain(a), Ty::Uncertain(b)) => a.assignable_to(b),
             _ => false,
         }
@@ -96,7 +108,17 @@ impl fmt::Display for Ty {
             Ty::Bool => write!(f, "Bool"),
             Ty::Confidence => write!(f, "Confidence"),
             Ty::List(t) => write!(f, "List<{t}>"),
+            Ty::Map(t) => write!(f, "Map<{t}>"),
+            Ty::Option(t) => write!(f, "Option<{t}>"),
             Ty::Uncertain(t) => write!(f, "Uncertain<{t}>"),
+            Ty::Record(m) => write!(
+                f,
+                "({})",
+                m.iter()
+                    .map(|(k, t)| format!("{k}: {t}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
             Ty::Named(n) => write!(f, "{n}"),
         }
     }
@@ -104,6 +126,7 @@ impl fmt::Display for Ty {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
+    Null,
     Str(String),
     Int(i64),
     Float(f64),
@@ -115,6 +138,7 @@ pub enum Value {
 impl Value {
     pub fn describe(&self) -> &'static str {
         match self {
+            Value::Null => "null",
             Value::Str(_) => "a string",
             Value::Int(_) => "an integer",
             Value::Float(_) => "a number",
@@ -129,6 +153,34 @@ impl Value {
     pub fn conform(&self, ty: &Ty) -> Result<Value, String> {
         let wrong = || format!("expected {ty}, found {}", self.describe());
         match (ty, self) {
+            (Ty::Option(_), Value::Null) => Ok(Value::Null),
+            (Ty::Option(t), v) => v.conform(t),
+            (Ty::Map(t), Value::Map(m)) => Ok(Value::Map(
+                m.iter()
+                    .map(|(k, v)| {
+                        Ok((
+                            k.clone(),
+                            v.conform(t).map_err(|e| format!("key `{k}`: {e}"))?,
+                        ))
+                    })
+                    .collect::<Result<_, String>>()?,
+            )),
+            (Ty::Record(fields), Value::Map(m)) => {
+                for k in m.keys() {
+                    if !fields.contains_key(k) {
+                        return Err(format!("unexpected field `{k}`"));
+                    }
+                }
+                let mut out = BTreeMap::new();
+                for (k, t) in fields {
+                    let v = m.get(k).ok_or_else(|| format!("missing field `{k}`"))?;
+                    out.insert(
+                        k.clone(),
+                        v.conform(t).map_err(|e| format!("field `{k}`: {e}"))?,
+                    );
+                }
+                Ok(Value::Map(out))
+            }
             (Ty::Str(Some(fmt)), Value::Str(s)) if fmt == "iso8601" => parse_time(s)
                 .map(|_| self.clone())
                 .ok_or_else(|| format!("`{s}` is not an ISO 8601 time")),
@@ -224,9 +276,83 @@ pub fn parse_time(s: &str) -> Option<[i64; 6]> {
             && rest.as_bytes()[3] == b':'
             && rest[1..3].bytes().all(|c| c.is_ascii_digit())
             && rest[4..].bytes().all(|c| c.is_ascii_digit()));
-    let ranges_ok =
-        (1..=12).contains(&v[1]) && (1..=31).contains(&v[2]) && v[3] < 24 && v[4] < 60 && v[5] < 61;
+    let ranges_ok = (1..=12).contains(&v[1])
+        && v[2] >= 1
+        && v[2] <= days_in_month(v[0], v[1])
+        && v[3] < 24
+        && v[4] < 60
+        && v[5] < 61;
     (zone_ok && ranges_ok).then_some(v)
+}
+
+/// Days in a month of the proleptic Gregorian calendar.
+pub fn days_in_month(year: i64, month: i64) -> i64 {
+    match month {
+        4 | 6 | 9 | 11 => 30,
+        2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+        2 => 28,
+        _ => 31,
+    }
+}
+
+/// Days since 1970-01-01 for a civil date (Howard Hinnant's algorithm).
+pub fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (m + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+
+/// The civil date for a count of days since 1970-01-01.
+pub fn civil_from_days(z: i64) -> (i64, i64, i64) {
+    let z = z + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+/// Seconds since the Unix epoch for an RFC 3339 time, honouring its offset.
+/// Fractions of a second are dropped.
+pub fn time_to_unix(s: &str) -> Option<i64> {
+    let t = parse_time(s)?;
+    let offset = match &s[s.len() - 1..] {
+        "Z" | "z" => 0,
+        _ => {
+            let z = &s[s.len() - 6..];
+            let sign = if z.starts_with('-') { -1 } else { 1 };
+            let h: i64 = z[1..3].parse().ok()?;
+            let m: i64 = z[4..6].parse().ok()?;
+            sign * (h * 3600 + m * 60)
+        }
+    };
+    let days = days_from_civil(t[0], t[1], t[2]);
+    Some(days * 86400 + t[3] * 3600 + t[4] * 60 + t[5].min(59) - offset)
+}
+
+/// Format seconds since the Unix epoch as `YYYY-MM-DDTHH:MM:SSZ`, if the
+/// year fits in four digits.
+pub fn unix_to_time(secs: i64) -> Option<String> {
+    let days = secs.div_euclid(86400);
+    let rem = secs.rem_euclid(86400);
+    let (y, m, d) = civil_from_days(days);
+    if !(0..=9999).contains(&y) {
+        return None;
+    }
+    Some(format!(
+        "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60
+    ))
 }
 
 #[cfg(test)]
@@ -247,6 +373,20 @@ mod tests {
         }
         assert!(Ty::parse("label").is_err());
         assert!(Ty::parse("Uncertain").is_err());
+    }
+
+    #[test]
+    fn time_arithmetic() {
+        assert!(parse_time("2026-02-29T00:00:00Z").is_none());
+        assert!(parse_time("2024-02-29T00:00:00Z").is_some());
+        assert!(parse_time("2026-04-31T00:00:00Z").is_none());
+        let t = time_to_unix("2026-12-13T05:30:00+05:30").unwrap();
+        assert_eq!(unix_to_time(t).unwrap(), "2026-12-13T00:00:00Z");
+        assert_eq!(time_to_unix("1970-01-01T00:00:00Z"), Some(0));
+        for d in [-800_000, -1, 0, 1, 20_000, 2_900_000] {
+            let (y, m, dd) = civil_from_days(d);
+            assert_eq!(days_from_civil(y, m, dd), d);
+        }
     }
 
     #[test]

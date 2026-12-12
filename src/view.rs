@@ -28,6 +28,7 @@ fn quote(s: &str) -> String {
 
 fn value(v: &Value) -> String {
     match v {
+        Value::Null => "null".into(),
         Value::Str(s) => quote(s),
         Value::Int(i) => i.to_string(),
         Value::Float(x) => float_repr(*x),
@@ -316,8 +317,20 @@ impl Cur {
             "" => Err(format!("unexpected `{}`", self.rest())),
             "true" => Ok(Item::Val(Value::Bool(true))),
             "false" => Ok(Item::Val(Value::Bool(false))),
+            "null" => Ok(Item::Val(Value::Null)),
             "HOLE" => Ok(Item::Hole(self.ident())),
-            _ => Ok(Item::Name(w)),
+            _ => {
+                let mut w = w;
+                if self.c.get(self.i) == Some(&'.') {
+                    self.i += 1;
+                    let f = self.ident();
+                    if f.is_empty() {
+                        return Err(format!("expected a field name after `{w}.`"));
+                    }
+                    w = format!("{w}.{f}");
+                }
+                Ok(Item::Name(w))
+            }
         }
     }
     fn val(&mut self) -> Result<Value, String> {
@@ -533,7 +546,12 @@ pub fn parse(src: &str) -> Result<Unit, String> {
                 let e = match c.item()? {
                     Item::Val(v) => Expr::Lit(v),
                     Item::Hole(h) => Expr::Hole(h),
-                    Item::Name(n) if bound.contains(&n) => Expr::Step(n),
+                    Item::Name(n) if bound.iter().any(|b| *b == crate::model::step_base(&n)) => {
+                        Expr::Step(n)
+                    }
+                    Item::Name(n) if n.contains('.') => {
+                        return Err(format!("`{n}`: only step results can be projected"))
+                    }
                     Item::Name(n) => Expr::Input(n),
                 };
                 args.insert(k, e);

@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::expr;
-use crate::model::{Check, Effects, Expr, Unit};
+use crate::model::{step_base, step_field, Check, Effects, Expr, Unit};
 use crate::project::{HostFn, Project};
 use crate::types::{Ty, Value};
 
@@ -104,11 +104,13 @@ impl Callee<'_> {
             Callee::Host(h) => &h.effects,
         }
     }
-    fn out(&self) -> Option<Ty> {
+    /// The result type. A unit with several outputs returns a record;
+    /// read one field with `$step.field`.
+    fn out(&self) -> Ty {
         match self {
-            Callee::Unit(u) if u.outputs.len() == 1 => u.outputs.values().next().cloned(),
-            Callee::Unit(_) => None,
-            Callee::Host(h) => Some(h.out.clone()),
+            Callee::Unit(u) if u.outputs.len() == 1 => u.outputs.values().next().cloned().unwrap(),
+            Callee::Unit(u) => Ty::Record(u.outputs.clone()),
+            Callee::Host(h) => h.out.clone(),
         }
     }
     fn is_unwrap_primitive(&self) -> bool {
@@ -280,14 +282,6 @@ fn resolve(c: &mut Ctx, u: &Unit) {
                         );
                     }
                 }
-                if callee.out().is_none() {
-                    c.d(
-                        Phase::Resolve,
-                        Severity::Error,
-                        &u.id,
-                        format!("{at}: calling a unit with several outputs is not supported yet"),
-                    );
-                }
             }
         }
         for (k, e) in &s.args {
@@ -298,11 +292,14 @@ fn resolve(c: &mut Ctx, u: &Unit) {
                     &u.id,
                     format!("{at}: `{k}` reads `$.{f}`, which is not an input"),
                 ),
-                Expr::Step(n) if !bound.contains(n) => c.d(
+                Expr::Step(n) if !bound.contains(step_base(n)) => c.d(
                     Phase::Resolve,
                     Severity::Error,
                     &u.id,
-                    format!("{at}: `{k}` reads `${n}`, which no earlier step binds"),
+                    format!(
+                        "{at}: `{k}` reads `${n}`, but no earlier step binds `{}`",
+                        step_base(n)
+                    ),
                 ),
                 Expr::Hole(h) if !declared.contains(h.as_str()) => c.d(
                     Phase::Resolve,
@@ -443,6 +440,45 @@ fn holes_phase(c: &mut Ctx, u: &Unit) {
 }
 
 fn effects_phase(c: &mut Ctx, u: &Unit) {
+    // Every step runs at most once, so the callees' declared costs add up
+    // to an upper bound on what this unit spends.
+    if let Some(cap) = u.effects.cost.usd {
+        let mut sum = 0.0;
+        let mut unknown = Vec::new();
+        for s in &u.body {
+            let Some(callee) = c.callee(&s.call) else {
+                continue;
+            };
+            let e = callee.effects();
+            match e.cost.usd {
+                Some(x) => sum += x,
+                None if e.llm.is_some() || e.money || e.net => unknown.push(s.call.clone()),
+                None => {}
+            }
+        }
+        if sum > cap + 1e-12 {
+            c.d(
+                Phase::Effects,
+                Severity::Error,
+                &u.id,
+                format!(
+                    "declares cost.usd {cap}, but the steps it calls declare {} in total",
+                    crate::emit::float_repr(sum)
+                ),
+            );
+        }
+        if !unknown.is_empty() {
+            c.d(
+                Phase::Effects,
+                Severity::Warning,
+                &u.id,
+                format!(
+                    "declares cost.usd {cap}, but {} declare no cost; the limit is enforced only at run time",
+                    unknown.join(", ")
+                ),
+            );
+        }
+    }
     for (i, s) in u.body.iter().enumerate() {
         let Some(callee) = c.callee(&s.call) else {
             continue;
@@ -485,7 +521,38 @@ fn uncertain_phase(c: &mut Ctx, u: &Unit) {
             let Some(want) = params.get(k) else { continue };
             let got = match e {
                 Expr::Input(f) => u.inputs.get(f).cloned(),
-                Expr::Step(n) => env.get(n).cloned(),
+                Expr::Step(n) => match (env.get(step_base(n)), step_field(n)) {
+                    (Some(t), None) => Some(t.clone()),
+                    (Some(Ty::Record(fs)), Some(f)) => match fs.get(f) {
+                        Some(t) => Some(t.clone()),
+                        None => {
+                            c.d(
+                                Phase::Uncertain,
+                                Severity::Error,
+                                &u.id,
+                                format!(
+                                    "{at}: argument `{k}` reads `${n}`, but `{}` has no field `{f}` (fields: {})",
+                                    step_base(n),
+                                    fs.keys().cloned().collect::<Vec<_>>().join(", ")
+                                ),
+                            );
+                            None
+                        }
+                    },
+                    (Some(t), Some(f)) => {
+                        c.d(
+                            Phase::Uncertain,
+                            Severity::Error,
+                            &u.id,
+                            format!(
+                                "{at}: argument `{k}` reads `${n}`, but `{}` is {t}, not a unit with several outputs, so it has no field `{f}`",
+                                step_base(n)
+                            ),
+                        );
+                        None
+                    }
+                    (None, _) => None,
+                },
                 Expr::Hole(h) => u.holes.iter().find(|x| &x.id == h).map(|x| x.ty.clone()),
                 Expr::Lit(v) => {
                     if let Err(msg) = v.conform(want) {
@@ -512,10 +579,10 @@ fn uncertain_phase(c: &mut Ctx, u: &Unit) {
             }
         }
         let out = callee.out();
-        if let (Some(b), Some(t)) = (&s.bind, &out) {
-            env.insert(b.clone(), t.clone());
+        if let Some(b) = &s.bind {
+            env.insert(b.clone(), out.clone());
         }
-        last = out;
+        last = Some(out);
     }
     let implicit = u.body.len() == 1 && u.body[0].bind.is_none() && u.outputs.len() == 1;
     for (o, want) in &u.outputs {
@@ -551,8 +618,39 @@ fn uncertain_phase(c: &mut Ctx, u: &Unit) {
     }
 }
 
-fn scope_names(u: &Unit) -> BTreeSet<String> {
-    u.inputs.keys().chain(u.outputs.keys()).cloned().collect()
+/// The type each name in a contract or property refers to: outputs first,
+/// then inputs.
+fn scope_types(u: &Unit) -> BTreeMap<String, Ty> {
+    let mut m = u.inputs.clone();
+    m.extend(u.outputs.iter().map(|(k, v)| (k.clone(), v.clone())));
+    m
+}
+
+/// The type reached by reading `acc` from a value of type `t`.
+pub fn access_type(t: &Ty, acc: &[String]) -> Result<Ty, String> {
+    let mut t = t.clone();
+    for a in acc {
+        if let Ty::Option(inner) = &t {
+            t = (**inner).clone();
+        }
+        t = match (&t, a.as_str()) {
+            (Ty::Time(_), "year" | "month" | "day" | "hour" | "minute" | "second") => Ty::Int,
+            (Ty::Str(Some(f)), "year" | "month" | "day" | "hour" | "minute" | "second")
+                if f == "iso8601" =>
+            {
+                Ty::Int
+            }
+            (Ty::Str(_) | Ty::Time(_) | Ty::Named(_) | Ty::List(_) | Ty::Map(_), "length") => {
+                Ty::Int
+            }
+            (Ty::Uncertain(_), "confidence") => Ty::Confidence,
+            (Ty::Uncertain(inner), "value") => (**inner).clone(),
+            (Ty::Record(fs), f) if fs.contains_key(f) => fs[f].clone(),
+            (Ty::Map(inner), _) => Ty::Option(inner.clone()),
+            (other, _) => return Err(format!("`.{a}` cannot be read from {other}")),
+        };
+    }
+    Ok(t)
 }
 
 fn check_expr_names(
@@ -561,7 +659,7 @@ fn check_expr_names(
     phase: Phase,
     label: &str,
     src: &str,
-    extra: &BTreeSet<String>,
+    extra: &BTreeMap<String, Ty>,
 ) -> Option<expr::E> {
     match expr::parse(src) {
         Err(e) => {
@@ -574,26 +672,31 @@ fn check_expr_names(
             None
         }
         Ok(e) => {
-            let (mut names, mut bad) = (Vec::new(), Vec::new());
-            expr::names(&e, &mut names, &mut bad);
-            let scope = scope_names(u);
-            for n in names {
-                if !scope.contains(&n) && !extra.contains(&n) {
-                    c.d(
+            let mut paths = Vec::new();
+            expr::paths(&e, &mut paths);
+            let mut scope = scope_types(u);
+            scope.extend(extra.iter().map(|(k, v)| (k.clone(), v.clone())));
+            for (n, acc) in paths {
+                match scope.get(&n) {
+                    None => c.d(
                         phase,
                         Severity::Error,
                         &u.id,
-                        format!("{label} `{src}` uses unknown name `{n}`"),
-                    );
+                        format!(
+                            "{label} `{src}` uses unknown name `{n}`; names are the unit's inputs and outputs"
+                        ),
+                    ),
+                    Some(t) => {
+                        if let Err(msg) = access_type(t, &acc) {
+                            c.d(
+                                phase,
+                                Severity::Error,
+                                &u.id,
+                                format!("{label} `{src}`: in `{n}.{}`, {msg}", acc.join(".")),
+                            );
+                        }
+                    }
                 }
-            }
-            for a in bad {
-                c.d(
-                    phase,
-                    Severity::Error,
-                    &u.id,
-                    format!("{label} `{src}` uses unknown accessor `.{a}`"),
-                );
             }
             Some(e)
         }
@@ -623,7 +726,7 @@ fn checks_phase(c: &mut Ctx, u: &Unit) {
                     _ => {}
                 }
             }
-            check_expr_names(c, u, Phase::Checks, "property", expect, &BTreeSet::new());
+            check_expr_names(c, u, Phase::Checks, "property", expect, &BTreeMap::new());
         }
     }
 }
@@ -639,7 +742,7 @@ fn contracts_phase(c: &mut Ctx, u: &Unit) {
         .collect();
     for clause in &u.contract {
         let Some(e) =
-            check_expr_names(c, u, Phase::Contracts, "contract", clause, &BTreeSet::new())
+            check_expr_names(c, u, Phase::Contracts, "contract", clause, &BTreeMap::new())
         else {
             continue;
         };

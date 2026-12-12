@@ -135,8 +135,8 @@ fn view_round_trips() {
 fn merge_by_field() {
     let base = read("examples/intent/units/parse-ts.yaml");
     let ours = base.replace(
-        "\"at.year >= 1970\"\neffects",
-        "\"at.year >= 1970\"\n  - \"at.month >= 1\"\neffects",
+        "\"at.second == text.second\"\neffects",
+        "\"at.second == text.second\"\n  - \"at.month >= 1\"\neffects",
     );
     let theirs = base.replace("zone: UTC", "zone: Europe/London");
     assert_ne!(ours, base);

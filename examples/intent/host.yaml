@@ -11,6 +11,8 @@ host/llm.classify:
     labels: List<Label>
   out: Uncertain<Label>
   effects:
+    cost:
+      usd: 0.00015
     net: true
     llm:
       model: any

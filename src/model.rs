@@ -100,11 +100,57 @@ impl Effects {
     }
 }
 
+/// Write every string that starts with `$` inside a literal as `$$...`.
+fn escape(v: &Value) -> Value {
+    match v {
+        Value::Str(s) if s.starts_with('$') => Value::Str(format!("${s}")),
+        Value::List(l) => Value::List(l.iter().map(escape).collect()),
+        Value::Map(m) => Value::Map(m.iter().map(|(k, v)| (k.clone(), escape(v))).collect()),
+        other => other.clone(),
+    }
+}
+
+/// Undo [`escape`] on the parts of a literal nested in lists and maps.
+fn unescape(v: &Value) -> Value {
+    match v {
+        Value::Str(s) => Value::Str(
+            s.strip_prefix('$')
+                .filter(|r| r.starts_with('$'))
+                .unwrap_or(s)
+                .to_string(),
+        ),
+        Value::List(l) => Value::List(l.iter().map(unescape).collect()),
+        Value::Map(m) => Value::Map(m.iter().map(|(k, v)| (k.clone(), unescape(v))).collect()),
+        other => other.clone(),
+    }
+}
+
+/// Does a raw literal hold a `$` string that is not escaped as `$$`?
+fn has_bare_ref(v: &Value) -> bool {
+    match v {
+        Value::Str(s) => s.starts_with('$') && !s.starts_with("$$"),
+        Value::List(l) => l.iter().any(has_bare_ref),
+        Value::Map(m) => m.values().any(has_bare_ref),
+        _ => false,
+    }
+}
+
+/// `name` of a step reference `name` or `name.field`.
+pub fn step_base(s: &str) -> &str {
+    s.split_once('.').map_or(s, |(b, _)| b)
+}
+
+/// `field` of a step reference `name.field`, if any.
+pub fn step_field(s: &str) -> Option<&str> {
+    s.split_once('.').map(|(_, f)| f)
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
     /// `$.name`, an input field
     Input(String),
-    /// `$name`, the result of an earlier step
+    /// `$name` or `$name.field`, the result of an earlier step (a field of
+    /// it, when the step calls a unit with several outputs)
     Step(String),
     /// `$hole.name`
     Hole(String),
@@ -114,6 +160,9 @@ pub enum Expr {
 impl Expr {
     fn from_value(v: Value) -> Expr {
         if let Value::Str(s) = &v {
+            if let Some(lit) = s.strip_prefix("$$") {
+                return Expr::Lit(Value::Str(format!("${lit}")));
+            }
             if let Some(h) = s.strip_prefix("$hole.") {
                 return Expr::Hole(h.to_string());
             }
@@ -124,7 +173,7 @@ impl Expr {
                 return Expr::Step(n.to_string());
             }
         }
-        Expr::Lit(v)
+        Expr::Lit(unescape(&v))
     }
 
     pub fn to_value(&self) -> Value {
@@ -132,7 +181,8 @@ impl Expr {
             Expr::Input(i) => Value::Str(format!("$.{i}")),
             Expr::Step(n) => Value::Str(format!("${n}")),
             Expr::Hole(h) => Value::Str(format!("$hole.{h}")),
-            Expr::Lit(v) => v.clone(),
+            // a literal string that starts with `$` is written `$$...`
+            Expr::Lit(v) => escape(v),
         }
     }
 }
@@ -337,7 +387,9 @@ pub fn value(n: &Node, path: &str) -> R<Value> {
             Plain::Int(i) => Ok(Value::Int(i)),
             Plain::Float(f) => Ok(Value::Float(f)),
             Plain::Bool(b) => Ok(Value::Bool(b)),
-            Plain::Null => err(path, s.pos, "null is not allowed"),
+            Plain::Null if s.value == "null" => Ok(Value::Null),
+            Plain::Null if s.value.is_empty() => err(path, s.pos, "empty value; write null"),
+            Plain::Null => err(path, s.pos, format!("`{}` means null; write null", s.value)),
             Plain::Ambiguous(why) => err(path, s.pos, format!("`{}` is ambiguous: {why}", s.value)),
         },
         Node::Seq(items, _) => Ok(Value::List(
@@ -355,8 +407,32 @@ pub fn value(n: &Node, path: &str) -> R<Value> {
     }
 }
 
-/// A value that must conform to a type.
+/// A value that must conform to a type. `null` is accepted only where the
+/// type is `Option<T>`.
 fn typed_value(n: &Node, t: &Ty, path: &str) -> R<Value> {
+    match (n, t) {
+        (Node::Scalar(s), Ty::Option(_)) if s.plain && classify_plain(&s.value) == Plain::Null => {
+            return value(n, path)
+        }
+        (_, Ty::Option(inner)) => return typed_value(n, inner, path),
+        (Node::Seq(items, _), Ty::List(inner)) => {
+            return Ok(Value::List(
+                items
+                    .iter()
+                    .enumerate()
+                    .map(|(i, x)| typed_value(x, inner, &format!("{path}[{i}]")))
+                    .collect::<R<_>>()?,
+            ))
+        }
+        (Node::Map(m, _), Ty::Map(inner)) => {
+            return Ok(Value::Map(
+                m.iter()
+                    .map(|(k, v)| Ok((k.clone(), typed_value(v, inner, &join(path, k))?)))
+                    .collect::<R<_>>()?,
+            ))
+        }
+        _ => {}
+    }
     // A plain scalar where a string is expected must really be a string.
     if let Node::Scalar(s) = n {
         if s.plain && matches!(t, Ty::Str(_) | Ty::Named(_) | Ty::Time(_)) {
@@ -499,18 +575,25 @@ fn load_step(n: &Node, path: &str) -> R<Step> {
                 return err(&join(&p, k), v.pos(), "argument names are lower_snake_case");
             }
             let val = value(v, &join(&p, k))?;
+            if matches!(val, Value::List(_) | Value::Map(_)) && has_bare_ref(&val) {
+                return err(
+                    &join(&p, k),
+                    v.pos(),
+                    "references inside lists and maps are not supported; write $$ for a literal $",
+                );
+            }
             let expr = Expr::from_value(val);
-            if let Expr::Lit(Value::List(items)) = &expr {
-                if items
-                    .iter()
-                    .any(|i| matches!(i, Value::Str(s) if s.starts_with('$')))
-                {
-                    return err(
-                        &join(&p, k),
-                        v.pos(),
-                        "references inside lists are not supported",
-                    );
-                }
+            let bad_ref = match &expr {
+                Expr::Input(f) | Expr::Hole(f) => !ident(f),
+                Expr::Step(r) => !ident(step_base(r)) || step_field(r).is_some_and(|f| !ident(f)),
+                Expr::Lit(_) => false,
+            };
+            if bad_ref {
+                return err(
+                    &join(&p, k),
+                    v.pos(),
+                    "a reference is `$.input`, `$step`, `$step.field` or `$hole.name`",
+                );
             }
             args.insert(k.clone(), expr);
         }

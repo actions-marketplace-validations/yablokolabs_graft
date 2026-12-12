@@ -7,14 +7,16 @@
 //! not   := "not" not | cmp
 //! cmp   := atom (("==" | "!=" | "<" | "<=" | ">" | ">=") atom)?
 //!        | atom "in" "(" item ("," item)* ")"
-//! atom  := number | "string" | true | false | path | "(" expr ")"
+//! atom  := number | "string" | true | false | null | path | "(" expr ")"
 //! path  := name ("." accessor)*
 //! ```
 //!
 //! Names refer to output fields first, then input fields. Inside `in (...)`
 //! a bare word is a string literal. Accessors: `year month day hour minute
-//! second` on times, `length` on strings and lists, `confidence` and
-//! `value` on uncertain values.
+//! second` on times, `length` on strings, lists and maps, `confidence` and
+//! `value` on uncertain values, a field name on records, and a key on maps.
+//! An accessor on `null` gives `null`, so `x == null or x.year > 2000` is
+//! the way to guard an optional value. `and` and `or` short-circuit.
 
 use std::collections::BTreeMap;
 
@@ -25,6 +27,7 @@ pub enum E {
     Num(f64),
     Str(String),
     Bool(bool),
+    Null,
     Path(String, Vec<String>),
     Cmp(Box<E>, String, Box<E>),
     In(Box<E>, Vec<E>),
@@ -171,6 +174,7 @@ impl P {
             let mut items = Vec::new();
             loop {
                 match self.next() {
+                    Some(Tok::Word(w)) if w == "null" => items.push(E::Null),
                     Some(Tok::Word(w)) => items.push(E::Str(w)),
                     Some(Tok::Str(s)) => items.push(E::Str(s)),
                     Some(Tok::Num(n)) => items.push(E::Num(n)),
@@ -199,6 +203,7 @@ impl P {
             }
             Some(Tok::Word(w)) if w == "true" => Ok(E::Bool(true)),
             Some(Tok::Word(w)) if w == "false" => Ok(E::Bool(false)),
+            Some(Tok::Word(w)) if w == "null" => Ok(E::Null),
             Some(Tok::Word(w)) => {
                 let mut acc = Vec::new();
                 while self.peek() == Some(&Tok::Dot) {
@@ -224,7 +229,10 @@ pub fn parse(s: &str) -> Result<E, String> {
     Ok(e)
 }
 
-const ACCESSORS: &[&str] = &[
+/// Accessors that work on built-in types (times, strings, lists, uncertain
+/// values). Record fields and map keys are also accessors; the checker
+/// decides which are valid from the declared types.
+pub const ACCESSORS: &[&str] = &[
     "year",
     "month",
     "day",
@@ -236,30 +244,30 @@ const ACCESSORS: &[&str] = &[
     "value",
 ];
 
-/// Names a parsed expression refers to; and unknown accessors.
-pub fn names(e: &E, out: &mut Vec<String>, bad: &mut Vec<String>) {
+/// Every path an expression reads, as (name, accessors).
+pub fn paths(e: &E, out: &mut Vec<(String, Vec<String>)>) {
     match e {
-        E::Path(n, acc) => {
-            out.push(n.clone());
-            for a in acc {
-                if !ACCESSORS.contains(&a.as_str()) {
-                    bad.push(a.clone());
-                }
-            }
-        }
+        E::Path(n, acc) => out.push((n.clone(), acc.clone())),
         E::Cmp(a, _, b) | E::And(a, b) | E::Or(a, b) => {
-            names(a, out, bad);
-            names(b, out, bad);
+            paths(a, out);
+            paths(b, out);
         }
         E::In(a, items) => {
-            names(a, out, bad);
+            paths(a, out);
             for i in items {
-                names(i, out, bad);
+                paths(i, out);
             }
         }
-        E::Not(a) => names(a, out, bad),
+        E::Not(a) => paths(a, out),
         _ => {}
     }
+}
+
+/// Names a parsed expression refers to.
+pub fn names(e: &E, out: &mut Vec<String>) {
+    let mut p = Vec::new();
+    paths(e, &mut p);
+    out.extend(p.into_iter().map(|(n, _)| n));
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -267,36 +275,48 @@ enum V {
     Num(f64),
     Str(String),
     Bool(bool),
-    List(usize),
+    Null,
+    Other(Value),
 }
 
 fn access(v: &Value, a: &str) -> Result<Value, String> {
     match (v, a) {
+        (Value::Null, _) => Ok(Value::Null),
+        (Value::Map(m), _) if m.contains_key(a) => Ok(m[a].clone()),
+        (Value::Map(m), "length") => Ok(Value::Int(m.len() as i64)),
+        (Value::Map(_), _) => Err(format!("no field or key `{a}`")),
         (Value::Str(s), "length") => Ok(Value::Int(s.chars().count() as i64)),
         (Value::List(l), "length") => Ok(Value::Int(l.len() as i64)),
-        (Value::Map(m), "confidence" | "value") => {
-            m.get(a).cloned().ok_or_else(|| format!("no `{a}`"))
-        }
         (Value::Str(s), _) => {
-            let t = parse_time(s).ok_or_else(|| format!("`.{a}` needs a time, found `{s}`"))?;
             let idx = ["year", "month", "day", "hour", "minute", "second"]
                 .iter()
                 .position(|x| *x == a)
                 .ok_or_else(|| format!("unknown accessor `.{a}`"))?;
+            let t = parse_time(s).ok_or_else(|| format!("`.{a}` needs a time, found `{s}`"))?;
             Ok(Value::Int(t[idx]))
         }
         _ => Err(format!("cannot read `.{a}` on {}", v.describe())),
     }
 }
 
-fn to_v(v: &Value) -> V {
+fn to_v(v: Value) -> V {
     match v {
-        Value::Str(s) => V::Str(s.clone()),
-        Value::Int(i) => V::Num(*i as f64),
-        Value::Float(f) => V::Num(*f),
-        Value::Bool(b) => V::Bool(*b),
-        Value::List(l) => V::List(l.len()),
-        Value::Map(_) => V::Str("<map>".into()),
+        Value::Str(s) => V::Str(s),
+        Value::Int(i) => V::Num(i as f64),
+        Value::Float(f) => V::Num(f),
+        Value::Bool(b) => V::Bool(b),
+        Value::Null => V::Null,
+        other => V::Other(other),
+    }
+}
+
+fn show(v: &V) -> String {
+    match v {
+        V::Num(n) => format!("{n}"),
+        V::Str(s) => format!("\"{s}\""),
+        V::Bool(b) => b.to_string(),
+        V::Null => "null".into(),
+        V::Other(o) => o.describe().to_string(),
     }
 }
 
@@ -305,15 +325,16 @@ fn ev(e: &E, scope: &BTreeMap<String, Value>) -> Result<V, String> {
         E::Num(n) => V::Num(*n),
         E::Str(s) => V::Str(s.clone()),
         E::Bool(b) => V::Bool(*b),
+        E::Null => V::Null,
         E::Path(n, acc) => {
             let mut v = scope
                 .get(n)
                 .cloned()
                 .ok_or_else(|| format!("unknown name `{n}`"))?;
             for a in acc {
-                v = access(&v, a)?;
+                v = access(&v, a).map_err(|e| format!("`{n}.{}`: {e}", acc.join(".")))?;
             }
-            to_v(&v)
+            to_v(v)
         }
         E::Cmp(a, op, b) => {
             let (x, y) = (ev(a, scope)?, ev(b, scope)?);
@@ -330,7 +351,13 @@ fn ev(e: &E, scope: &BTreeMap<String, Value>) -> Result<V, String> {
                 _ => match op.as_str() {
                     "==" => x == y,
                     "!=" => x != y,
-                    _ => return Err(format!("`{op}` needs two numbers")),
+                    _ => {
+                        return Err(format!(
+                            "`{op}` needs two numbers, found {} and {}",
+                            show(&x),
+                            show(&y)
+                        ))
+                    }
                 },
             };
             V::Bool(r)
@@ -341,6 +368,7 @@ fn ev(e: &E, scope: &BTreeMap<String, Value>) -> Result<V, String> {
             for i in items {
                 if ev(i, scope)? == x {
                     hit = true;
+                    break;
                 }
             }
             V::Bool(hit)
@@ -354,7 +382,7 @@ fn ev(e: &E, scope: &BTreeMap<String, Value>) -> Result<V, String> {
 fn truthy(v: V) -> Result<bool, String> {
     match v {
         V::Bool(b) => Ok(b),
-        other => Err(format!("expected a true/false result, found {other:?}")),
+        other => Err(format!("expected true or false, found {}", show(&other))),
     }
 }
 
@@ -381,5 +409,8 @@ mod tests {
         )
         .unwrap());
         assert!(eval(&parse("nope > 1").unwrap(), &s).is_err());
+        s.insert("maybe".to_string(), Value::Null);
+        assert!(eval(&parse("maybe == null or maybe.year > 3000").unwrap(), &s).unwrap());
+        assert!(eval(&parse("maybe.year > 3000").unwrap(), &s).is_err());
     }
 }

@@ -8,11 +8,11 @@ checks:
       text: "2026-12-13T00:47:00Z"
     out:
       at: "2026-12-13T00:47:00Z"
-  - expect: "at.year >= 1970"
+  - expect: "at.length == 20"
     for_all:
       text: String<iso8601>
 contract:
-  - "at.year >= 1970"
+  - "at.second == text.second"
 effects:
   clock: false
   cost:
@@ -25,9 +25,9 @@ effects:
   write: []
 holes: []
 id: yabloko/parse-ts
-iface: "sha256:3a345b2aba7a58e11d16f577337d0aa1dade81c3836d27b79537278bccce995e"
+iface: "sha256:d46cf98d73633f3b093f693f102d689e95062620954a24a5aa9ef200cea981a4"
 in:
-  text: String
+  text: String<iso8601>
 meta:
   at: "2026-12-13T00:53:00Z"
   by: agent/codex

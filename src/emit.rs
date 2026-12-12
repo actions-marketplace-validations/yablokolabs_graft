@@ -43,6 +43,7 @@ pub fn float_repr(x: f64) -> String {
 impl From<&Value> for Out {
     fn from(v: &Value) -> Out {
         match v {
+            Value::Null => Out::Raw("null".into()),
             Value::Str(s) => Out::Str(s.clone()),
             Value::Int(i) => Out::Raw(i.to_string()),
             Value::Float(x) => Out::Raw(float_repr(*x)),
