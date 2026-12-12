@@ -1,0 +1,570 @@
+[
+ {
+  "form": "graft",
+  "op": "M5",
+  "site": "desk/clean step 1 (host/text.trim): call host/text.lower",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/clean check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/clean step 1 (host/text.trim): skip step `trimmed`",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/clean check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M5",
+  "site": "desk/clean step 2 (host/text.lower): call host/text.trim",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/clean check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/clean step 2 (host/text.lower): skip step `clean`",
+  "static": true,
+  "tests": true,
+  "why": "error[resolve] desk/clean: output `clean` is never bound; add `as: clean` to a step"
+ },
+ {
+  "form": "graft",
+  "op": "M3",
+  "site": "desk/confirm-intent step 1 (host/uncertain.at_least): fallback other -> cancel",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/confirm-intent check 2 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/confirm-intent step 1 (host/uncertain.at_least): swap fallback and min_confidence",
+  "static": true,
+  "tests": true,
+  "why": "error[holes] desk/confirm-intent: body step 1 (host/uncertain.at_least): `min_confidence: Str(\"other\")` hides a policy choice in working code. Declare a hole, or take it as an input"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/guess-intent step 1 (desk/clean): skip step `c`",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/guess-intent step 2 (host/llm.classify): swap labels and text",
+  "static": true,
+  "tests": true,
+  "why": "error[uncertain] desk/guess-intent: body step 2 (host/llm.classify): argument `labels` is String but List<Label> is expected"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/mentions-cancel step 1 (desk/clean): skip step `c`",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M3",
+  "site": "desk/mentions-cancel step 2 (host/text.contains): part cancel -> outage",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/mentions-cancel check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/mentions-cancel step 2 (host/text.contains): swap part and text",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/mentions-cancel check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/mentions-outage step 1 (desk/clean): skip step `c`",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M2",
+  "site": "desk/mentions-outage step 2 (host/text.contains): part 'down' -> 'downx'",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/mentions-outage check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/mentions-outage step 2 (host/text.contains): swap part and text",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/mentions-outage check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/mentions-refund step 1 (desk/clean): skip step `c`",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M3",
+  "site": "desk/mentions-refund step 2 (host/text.contains): part refund -> other",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/mentions-refund check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/mentions-refund step 2 (host/text.contains): swap part and text",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/mentions-refund check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M7",
+  "site": "desk/priority step 1 (host/math.mul): a $.tier -> $.age_hours",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/priority check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M1",
+  "site": "desk/priority step 1 (host/math.mul): b 10 -> 11",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/priority check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/priority step 1 (host/math.mul): swap a and b",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M5",
+  "site": "desk/priority step 1 (host/math.mul): call host/math.add",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/priority check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M7",
+  "site": "desk/priority step 2 (host/math.add): b $.age_hours -> $.tier",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/priority check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/priority step 2 (host/math.add): swap a and b",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M5",
+  "site": "desk/priority step 2 (host/math.add): call host/math.mul",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/priority check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M2",
+  "site": "desk/received step 1 (host/datetime.parse): zone 'UTC' -> 'UTCx'",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/received step 1 (host/datetime.parse): swap text and zone",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/received check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M1",
+  "site": "desk/sla-minutes step 1 (host/math.mul): b 60 -> 61",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/sla-minutes check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/sla-minutes step 1 (host/math.mul): swap a and b",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "graft",
+  "op": "M5",
+  "site": "desk/sla-minutes step 1 (host/math.mul): call host/math.add",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/sla-minutes check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/subject-size step 1 (desk/clean): skip step `c`",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/subject-size check 1 (example)"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/subject-size step 2 (host/text.length): skip step `size`",
+  "static": true,
+  "tests": true,
+  "why": "error[resolve] desk/subject-size: output `size` is never bound; add `as: size` to a step"
+ },
+ {
+  "form": "graft",
+  "op": "M6",
+  "site": "desk/triage step 1 (desk/guess-intent): skip step `g`",
+  "static": true,
+  "tests": true,
+  "why": "error[uncertain] desk/triage: body step 1 (desk/confirm-intent): argument `guess` is String but Uncertain<Label> is expected"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/triage step 2 (desk/confirm-intent): swap guess and min_confidence",
+  "static": true,
+  "tests": true,
+  "why": "error[uncertain] desk/triage: body step 2 (desk/confirm-intent): argument `guess` is Confidence but Uncertain<Label> is expected"
+ },
+ {
+  "form": "graft",
+  "op": "M7",
+  "site": "desk/triage step 3 (desk/priority): age_hours $.age_hours -> $.tier",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/triage check 1 (example) with desk/triage#threshold=0.7"
+ },
+ {
+  "form": "graft",
+  "op": "M7",
+  "site": "desk/triage step 3 (desk/priority): tier $.tier -> $.age_hours",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/triage check 1 (example) with desk/triage#threshold=0.7"
+ },
+ {
+  "form": "graft",
+  "op": "M4",
+  "site": "desk/triage step 3 (desk/priority): swap age_hours and tier",
+  "static": false,
+  "tests": true,
+  "why": "FAIL desk/triage check 1 (example) with desk/triage#threshold=0.7"
+ },
+ {
+  "form": "python",
+  "op": "M5",
+  "site": "text.py:7: .strip() not .lower()",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert 'Please Cancel' == 'please cancel'"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "text.py:7: skip .lower()",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert 'Please Cancel' == 'please cancel'"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "text.py:13: swap operands of 'refund' in clean(text)",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert False is True"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "text.py:17: swap operands of 'down' in clean(text)",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert False is True"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "text.py:21: swap operands of 'cancel' in clean(text)",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert False is True"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "text.py:25: skip len(...)",
+  "static": true,
+  "tests": true,
+  "why": "desk/text.py:20: error: Unsupported operand types for >= (\"str\" and \"int\")  [operator]"
+ },
+ {
+  "form": "python",
+  "op": "M3",
+  "site": "text.py:13: 'refund' -> 'other'",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert False is True"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "text.py:13: skip clean(...)",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "python",
+  "op": "M2",
+  "site": "text.py:17: 'down' -> 'downx'",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert False is True"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "text.py:17: skip clean(...)",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "python",
+  "op": "M3",
+  "site": "text.py:21: 'cancel' -> 'outage'",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert False is True"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "text.py:21: skip clean(...)",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "text.py:25: skip clean(...)",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert 16 == 13"
+ },
+ {
+  "form": "python",
+  "op": "M5",
+  "site": "text.py:7: .lower() not .strip()",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert '  please cancel  ' == 'please cancel'"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "text.py:7: skip .strip()",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert '  please cancel  ' == 'please cancel'"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "timing.py:11: skip parse_utc(...)",
+  "static": true,
+  "tests": true,
+  "why": "desk/timing.py:8: error: Incompatible return value type (got \"str\", expected \"datetime\")  [return-value]"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "timing.py:16: swap operands of hours * 60",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "python",
+  "op": "M5",
+  "site": "timing.py:16: + in hours * 60",
+  "static": false,
+  "tests": true,
+  "why": "tests/test_desk.py:41: AssertionError"
+ },
+ {
+  "form": "python",
+  "op": "M1",
+  "site": "timing.py:16: 60 -> 61",
+  "static": false,
+  "tests": true,
+  "why": "tests/test_desk.py:41: AssertionError"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "intent.py:11: swap args of classify",
+  "static": true,
+  "tests": true,
+  "why": "desk/intent.py:8: error: Argument 1 to \"classify\" has incompatible type \"tuple[str, ...]\"; expected \"str\"  [arg-type]"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "intent.py:15: swap args of at_least",
+  "static": true,
+  "tests": true,
+  "why": "desk/intent.py:11: error: Argument 1 to \"at_least\" has incompatible type \"float\"; expected \"Uncertain[str]\"  [arg-type]"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "intent.py:11: skip clean(...)",
+  "static": false,
+  "tests": true,
+  "why": ">           raise LookupError(f\"no recorded answer for {text!r}\")"
+ },
+ {
+  "form": "python",
+  "op": "M3",
+  "site": "intent.py:15: 'other' -> 'cancel'",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert 'cancel' == 'other'"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "priority.py:7: swap operands of tier * 10 + age_hours",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "python",
+  "op": "M5",
+  "site": "priority.py:7: * in tier * 10 + age_hours",
+  "static": false,
+  "tests": true,
+  "why": "tests/test_desk.py:46: AssertionError"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "priority.py:7: swap operands of tier * 10",
+  "static": false,
+  "tests": false,
+  "why": ""
+ },
+ {
+  "form": "python",
+  "op": "M5",
+  "site": "priority.py:7: + in tier * 10",
+  "static": false,
+  "tests": true,
+  "why": "tests/test_desk.py:46: AssertionError"
+ },
+ {
+  "form": "python",
+  "op": "M7",
+  "site": "priority.py:7: tier not age_hours",
+  "static": false,
+  "tests": true,
+  "why": "tests/test_desk.py:46: AssertionError"
+ },
+ {
+  "form": "python",
+  "op": "M7",
+  "site": "priority.py:7: age_hours not tier",
+  "static": false,
+  "tests": true,
+  "why": "tests/test_desk.py:46: AssertionError"
+ },
+ {
+  "form": "python",
+  "op": "M1",
+  "site": "priority.py:7: 10 -> 11",
+  "static": false,
+  "tests": true,
+  "why": "tests/test_desk.py:46: AssertionError"
+ },
+ {
+  "form": "python",
+  "op": "M6",
+  "site": "triage.py:22: skip guess_intent(...)",
+  "static": true,
+  "tests": true,
+  "why": "desk/triage.py:16: error: Argument 1 to \"confirm_intent\" has incompatible type \"str\"; expected \"Uncertain[str]\"  [arg-type]"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "triage.py:23: swap args of confirm_intent",
+  "static": true,
+  "tests": true,
+  "why": "desk/triage.py:16: error: Argument 1 to \"confirm_intent\" has incompatible type \"float\"; expected \"Uncertain[str]\"  [arg-type]"
+ },
+ {
+  "form": "python",
+  "op": "M4",
+  "site": "triage.py:24: swap args of priority",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert ('cancel', 12) == ('cancel', 21)"
+ },
+ {
+  "form": "python",
+  "op": "M7",
+  "site": "triage.py:24: age_hours not tier",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert ('cancel', 11) == ('cancel', 21)"
+ },
+ {
+  "form": "python",
+  "op": "M7",
+  "site": "triage.py:24: tier not age_hours",
+  "static": false,
+  "tests": true,
+  "why": "E       AssertionError: assert ('cancel', 22) == ('cancel', 21)"
+ }
+]

@@ -1,0 +1,86 @@
+{
+ "graft": {
+  "mutants": 36,
+  "static": 6,
+  "static_or_tests": 28,
+  "by_operator": {
+   "M1": {
+    "mutants": 2,
+    "static": 0,
+    "tests": 2
+   },
+   "M2": {
+    "mutants": 2,
+    "static": 0,
+    "tests": 1
+   },
+   "M3": {
+    "mutants": 3,
+    "static": 0,
+    "tests": 3
+   },
+   "M4": {
+    "mutants": 11,
+    "static": 3,
+    "tests": 8
+   },
+   "M5": {
+    "mutants": 5,
+    "static": 0,
+    "tests": 5
+   },
+   "M6": {
+    "mutants": 9,
+    "static": 3,
+    "tests": 5
+   },
+   "M7": {
+    "mutants": 4,
+    "static": 0,
+    "tests": 4
+   }
+  }
+ },
+ "python": {
+  "mutants": 35,
+  "static": 6,
+  "static_or_tests": 29,
+  "by_operator": {
+   "M1": {
+    "mutants": 2,
+    "static": 0,
+    "tests": 2
+   },
+   "M2": {
+    "mutants": 1,
+    "static": 0,
+    "tests": 1
+   },
+   "M3": {
+    "mutants": 3,
+    "static": 0,
+    "tests": 3
+   },
+   "M4": {
+    "mutants": 10,
+    "static": 3,
+    "tests": 7
+   },
+   "M5": {
+    "mutants": 5,
+    "static": 0,
+    "tests": 5
+   },
+   "M6": {
+    "mutants": 10,
+    "static": 3,
+    "tests": 7
+   },
+   "M7": {
+    "mutants": 4,
+    "static": 0,
+    "tests": 4
+   }
+  }
+ }
+}
