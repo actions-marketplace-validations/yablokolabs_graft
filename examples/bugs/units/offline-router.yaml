@@ -1,0 +1,26 @@
+body:
+  args:
+    text: $.text
+  call: yabloko/classify-intent
+checks:
+  - in:
+      text: "refund me"
+    out:
+      label: refund
+contract: []
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: bad/offline-router
+iface: "sha256:5b127fb551586211cda73002ae920df92271da1e2a3415723f66b3f428c23858"
+in:
+  text: String
+out:
+  label: Label

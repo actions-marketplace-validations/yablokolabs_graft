@@ -1,0 +1,32 @@
+body:
+  args:
+    labels:
+      - cancel
+      - other
+      - refund
+    text: $.text
+  call: host/llm.classify
+checks:
+  - in:
+      text: "cancel it"
+    out:
+      label: cancel
+contract: []
+effects:
+  clock: false
+  cost: {}
+  llm:
+    model: openai/gpt-oss-120b
+    yields: Uncertain<Label>
+  money: false
+  net: true
+  random: false
+  read: []
+  write: []
+holes: []
+id: bad/route-guess
+iface: "sha256:ff481320318c1d0562f87713cc13617afab0624b92072b9baf17dc4e442f4f56"
+in:
+  text: String
+out:
+  label: Label

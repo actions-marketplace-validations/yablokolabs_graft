@@ -1,0 +1,45 @@
+body:
+  args:
+    fallback: other
+    min_confidence: $.min_confidence
+    value: $.value
+  call: host/uncertain.at_least
+checks:
+  - in:
+      min_confidence: 0.7
+      value:
+        confidence: 0.95
+        value: cancel
+    out:
+      label: cancel
+  - in:
+      min_confidence: 0.7
+      value:
+        confidence: 0.4
+        value: refund
+    out:
+      label: other
+contract:
+  - "label in (cancel, other, refund)"
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: yabloko/confirm-label
+iface: "sha256:3bad4ba31222a953c133ede46603cefb0c7e74cd5e9e3af5ff616c85a903ca88"
+in:
+  min_confidence: Confidence
+  value: Uncertain<Label>
+meta:
+  at: "2026-12-13T00:53:00Z"
+  by: agent/codex
+  prompt: "sha256:5c90..."
+out:
+  label: Label
+unwraps: true

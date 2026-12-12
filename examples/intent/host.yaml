@@ -1,0 +1,26 @@
+# Functions the host language provides. Graft only sees their signatures.
+host/datetime.parse:
+  in:
+    text: String
+    zone: String
+  out: Time<UTC>
+  effects: {}
+host/llm.classify:
+  in:
+    text: String
+    labels: List<Label>
+  out: Uncertain<Label>
+  effects:
+    net: true
+    llm:
+      model: any
+      yields: Uncertain<Label>
+host/uncertain.at_least:
+  # returns value.value when value.confidence >= min_confidence, else fallback
+  in:
+    value: Uncertain<Label>
+    min_confidence: Confidence
+    fallback: Label
+  out: Label
+  unwraps: true
+  effects: {}

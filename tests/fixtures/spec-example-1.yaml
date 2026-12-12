@@ -1,0 +1,36 @@
+body:
+  args:
+    text: $.text
+    zone: UTC
+  call: host/datetime.parse
+checks:
+  - in:
+      text: "2026-12-13T00:47:00Z"
+    out:
+      at: "2026-12-13T00:47:00Z"
+  - expect: "at.year >= 1970"
+    for_all:
+      text: String<iso8601>
+contract:
+  - "at.year >= 1970"
+effects:
+  clock: false
+  cost:
+    time: 1us
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: yabloko/parse-ts
+iface: "sha256:9f2c..."
+in:
+  text: String
+meta:
+  at: "2026-12-13T00:53:00Z"
+  by: agent/codex
+  prompt: "sha256:41ab..."
+out:
+  at: Time<UTC>

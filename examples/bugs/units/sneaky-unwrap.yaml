@@ -1,0 +1,24 @@
+body:
+  args:
+    fallback: other
+    min_confidence: $.guess
+    value: $.guess
+  call: host/uncertain.at_least
+checks: []
+contract: []
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: bad/sneaky-unwrap
+iface: "sha256:6661f07714e87115e138fb1f12387716b8255f4e8091a5fb6e3405b0f6de3506"
+in:
+  guess: Uncertain<Label>
+out:
+  label: Label

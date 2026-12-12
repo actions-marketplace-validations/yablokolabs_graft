@@ -1,0 +1,28 @@
+body:
+  args:
+    text: $.text
+    zone: UTC
+  call: host/datetime.parse
+checks:
+  - in:
+      text: "2026-12-13T00:47:00Z"
+    out:
+      at: "2026-12-13T00:47:00Z"
+contract:
+  - "at.year >= 2030"
+effects:
+  clock: false
+  cost: {}
+  llm: none
+  money: false
+  net: false
+  random: false
+  read: []
+  write: []
+holes: []
+id: bad/broken-contract
+iface: "sha256:dc83f037bf1fffceb3fa127e89e24238761cbd442bedce4a835a70c10ea73ea3"
+in:
+  text: String
+out:
+  at: Time<UTC>

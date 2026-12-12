@@ -1,0 +1,10 @@
+# BUG: plain `no` is false in YAML 1.1. Here it was meant as a label.
+id: bad/type-drift
+in: {text: String}
+out: {label: Label}
+body:
+  call: yabloko/parse-ts
+  args: {text: $.text}
+checks:
+  - in: {text: "x"}
+    out: {label: no}

@@ -1,0 +1,50 @@
+body:
+  - args:
+      labels:
+        - cancel
+        - other
+        - refund
+      text: $.text
+    as: guess
+    call: host/llm.classify
+  - args:
+      min_confidence: $hole.threshold
+      value: $guess
+    as: label
+    call: yabloko/confirm-label
+checks:
+  - in:
+      text: "Please stop my subscription"
+    out:
+      label: cancel
+contract:
+  - "label in (cancel, other, refund)"
+effects:
+  clock: false
+  cost:
+    usd: 0.0002
+  llm:
+    model: openai/gpt-oss-120b
+    yields: Uncertain<Label>
+  money: false
+  net: true
+  random: false
+  read: []
+  write: []
+holes:
+  - id: threshold
+    options:
+      - 0.7
+      - 0.9
+    reason: "no data yet on the cost of a wrong label"
+    type: Confidence
+id: yabloko/classify-intent
+iface: "sha256:c1d7..."
+in:
+  text: String
+meta:
+  at: "2026-12-13T00:53:00Z"
+  by: agent/codex
+  prompt: "sha256:7e03..."
+out:
+  label: Label
