@@ -682,6 +682,13 @@ mod imp {
             if let Some(job) = self.job {
                 unsafe { TerminateJobObject(job, 1) };
             }
+            // anything the host started before it joined the job is outside
+            // it, so also stop the process tree by parent id
+            let _ = std::process::Command::new("taskkill")
+                .args(["/T", "/F", "/PID", &child.id().to_string()])
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
             let _ = child.kill();
         }
 
@@ -710,8 +717,11 @@ mod imp {
     }
 
     pub fn command(cmd: &str, p: &Policy, _project: &Path) -> (Command, Protections, Guard) {
+        use std::os::windows::process::CommandExt;
         let mut c = Command::new("cmd");
-        c.args(["/C", cmd]);
+        // pass the command line through untouched: Rust's own quoting turns
+        // `"` into `\"`, which cmd.exe does not understand
+        c.arg("/C").raw_arg(cmd);
         (c, probe(p), Guard { job: None })
     }
 }

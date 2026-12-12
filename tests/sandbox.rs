@@ -297,7 +297,8 @@ fn windows_says_which_protections_it_lacks() {
     o.ok("\"fine\"");
     assert!(o.stderr.contains("network sandbox"), "{}", o.stderr);
     let o = run(&dir, "fine", "", &["--require-sandbox"]);
-    assert_eq!(o.code, Some(1), "{}{}", o.stdout, o.stderr);
+    // 2: graft refused to start, as for any other setup error
+    assert_eq!(o.code, Some(2), "{}{}", o.stdout, o.stderr);
     assert!(o.stderr.contains("--require-sandbox"), "{}", o.stderr);
 }
 
@@ -316,7 +317,7 @@ fn require_sandbox_starts_where_everything_is_available() {
     assert!(!o.stderr.contains("warning"), "{}", o.stderr);
     if cfg!(target_os = "macos") {
         let o = run(&dir, "fine", "", &["--require-sandbox"]);
-        assert_eq!(o.code, Some(1), "{}{}", o.stdout, o.stderr);
+        assert_eq!(o.code, Some(2), "{}{}", o.stdout, o.stderr);
         assert!(o.stderr.contains("memory limit"), "{}", o.stderr);
     }
 }
