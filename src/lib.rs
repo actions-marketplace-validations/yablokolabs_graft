@@ -12,6 +12,7 @@ pub mod merge;
 pub mod model;
 pub mod project;
 pub mod run;
+pub mod sandbox;
 pub mod types;
 pub mod verify;
 pub mod view;

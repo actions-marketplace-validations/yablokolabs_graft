@@ -6,10 +6,11 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use graft::check::{check, Severity};
-use graft::host::{from_json, to_json, Process, Registry};
+use graft::host::{from_json, process_policy, project_dir, to_json, Process, Registry};
 use graft::merge::merge3;
 use graft::project::{unit_files, Project};
 use graft::run::{Limits, Runtime};
+use graft::sandbox::{self, Policy};
 use graft::types::Value;
 use graft::verify::{self, Status};
 use graft::{view, Unit};
@@ -26,6 +27,7 @@ usage:
   graft unview <file>                 turn a human view back into canonical YAML
   graft iface <file>                  print the interface hash
   graft merge <base> <ours> <theirs>  three-way merge by field; prints the result
+  graft sandbox <dir> [options]       show the limits and sandbox a --host-cmd would run under
   graft --version
 
 options for run and test:
@@ -37,6 +39,19 @@ options for run and test:
   --timeout-ms N                      stop a run after N milliseconds
   --trace                             print every host call to stderr (run only)
   --cases N --seed N                  property cases and seed (test only)
+
+limits and sandbox for --host-cmd (0 turns a limit off):
+  --host-timeout-ms N                 stop the process if one call takes longer (default 30000)
+  --host-memory-mb N                  address-space limit (default 2048; not on macOS)
+  --host-cpu-secs N                   CPU time limit (default 60)
+  --allow-read PATH                   let the process read PATH too (repeatable)
+  --allow-write PATH                  let the process write PATH too (repeatable)
+  --no-sandbox                        keep the limits but drop the network and file sandbox
+  --require-sandbox                   refuse to start if any protection is unavailable here
+
+The process may use the network only if a function it may serve declares
+`net: true`, and may touch files only under the project directory (read)
+and the `read` and `write` paths declared in host.yaml.
 
 Host functions are answered by fixtures.yaml in the project, then the
 built-ins, then --host-cmd. Exit codes: 0 ok, 1 checks or run failed,
@@ -136,6 +151,13 @@ struct RunOpts {
     trace: bool,
     cases: Option<usize>,
     seed: Option<u64>,
+    host_timeout_ms: u64,
+    host_memory_mb: u64,
+    host_cpu_secs: u64,
+    allow_read: Vec<String>,
+    allow_write: Vec<String>,
+    sandbox: bool,
+    require_sandbox: bool,
 }
 
 fn parse_opts(args: &[String]) -> Result<RunOpts, String> {
@@ -150,6 +172,17 @@ fn parse_opts(args: &[String]) -> Result<RunOpts, String> {
         trace: false,
         cases: None,
         seed: None,
+        host_timeout_ms: sandbox::DEFAULT_CALL_TIMEOUT_MS,
+        host_memory_mb: sandbox::DEFAULT_MEMORY_MB,
+        host_cpu_secs: sandbox::DEFAULT_CPU_SECS,
+        allow_read: Vec::new(),
+        allow_write: Vec::new(),
+        sandbox: true,
+        require_sandbox: false,
+    };
+    let num = |name: &str, v: String| -> Result<u64, String> {
+        v.parse()
+            .map_err(|_| format!("{name}: `{v}` is not a whole number"))
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -205,6 +238,13 @@ fn parse_opts(args: &[String]) -> Result<RunOpts, String> {
                 )
             }
             "--trace" => o.trace = true,
+            "--host-timeout-ms" => o.host_timeout_ms = num(a, val(a)?)?,
+            "--host-memory-mb" => o.host_memory_mb = num(a, val(a)?)?,
+            "--host-cpu-secs" => o.host_cpu_secs = num(a, val(a)?)?,
+            "--allow-read" => o.allow_read.push(val(a)?),
+            "--allow-write" => o.allow_write.push(val(a)?),
+            "--no-sandbox" => o.sandbox = false,
+            "--require-sandbox" => o.require_sandbox = true,
             s if s.starts_with("--") => return Err(format!("unknown option `{s}`\n\n{USAGE}")),
             _ => o.pos.push(a.clone()),
         }
@@ -212,13 +252,115 @@ fn parse_opts(args: &[String]) -> Result<RunOpts, String> {
     Ok(o)
 }
 
+fn policy(dir: &Path, p: &Project, o: &RunOpts) -> Policy {
+    let mut pol = process_policy(dir, &p.hosts, o.builtins);
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    pol.read.extend(sandbox::resolve(&cwd, &o.allow_read));
+    pol.write.extend(sandbox::resolve(&cwd, &o.allow_write));
+    let on = |n: u64| (n > 0).then_some(n);
+    pol.call_timeout = on(o.host_timeout_ms).map(Duration::from_millis);
+    pol.memory_bytes = on(o.host_memory_mb).map(|m| m * 1024 * 1024);
+    pol.cpu_secs = on(o.host_cpu_secs);
+    pol.sandbox = o.sandbox;
+    pol
+}
+
 fn registry(dir: &Path, p: &Project, o: &RunOpts) -> Result<Registry, String> {
     let mut r = Registry::new().with_project_fixtures(dir, &p.hosts)?;
     r.use_builtins = o.builtins;
     if let Some(cmd) = &o.host_cmd {
-        r.process = Some(Process::spawn(cmd)?);
+        let pol = policy(dir, p, o);
+        let missing = sandbox::probe(&pol).missing(&pol);
+        if !missing.is_empty() && o.require_sandbox {
+            return Err(format!(
+                "--require-sandbox: this machine cannot apply: {}",
+                missing.join(", ")
+            ));
+        }
+        let proc = Process::spawn_with(cmd, &pol, &project_dir(dir))?;
+        let missing = proc.protections().missing(&pol);
+        if !missing.is_empty() {
+            if o.require_sandbox {
+                return Err(format!(
+                    "--require-sandbox: this machine cannot apply: {}",
+                    missing.join(", ")
+                ));
+            }
+            eprintln!(
+                "warning: the host process runs without: {} (see `graft sandbox`)",
+                missing.join(", ")
+            );
+        }
+        r.process = Some(proc);
     }
     Ok(r)
+}
+
+fn sandbox_cmd(args: &[String]) -> Result<ExitCode, String> {
+    let o = parse_opts(args)?;
+    let [dir] = o.pos.as_slice() else {
+        return Err(USAGE.into());
+    };
+    let dir = Path::new(dir);
+    let p = load_for_run(dir)?;
+    let pol = policy(dir, &p, &o);
+    let got = sandbox::probe(&pol);
+    let yn = |b: bool| if b { "yes" } else { "NO" };
+    let lim = |v: Option<u64>, unit: &str| match v {
+        Some(n) => format!("{n} {unit}"),
+        None => "off".into(),
+    };
+    println!("platform:      {}", std::env::consts::OS);
+    println!(
+        "call timeout:  {} (enforced: {})",
+        lim(pol.call_timeout.map(|d| d.as_millis() as u64), "ms"),
+        yn(got.timeout || pol.call_timeout.is_none())
+    );
+    println!(
+        "memory:        {} (enforced: {})",
+        lim(pol.memory_bytes.map(|b| b / 1024 / 1024), "MiB"),
+        yn(got.memory || pol.memory_bytes.is_none())
+    );
+    println!(
+        "cpu time:      {} (enforced: {})",
+        lim(pol.cpu_secs, "s"),
+        yn(got.cpu || pol.cpu_secs.is_none())
+    );
+    println!(
+        "network:       {} (enforced: {})",
+        if pol.net {
+            "allowed (declared)"
+        } else {
+            "blocked"
+        },
+        yn(got.net || !pol.sandbox)
+    );
+    println!(
+        "file reads:    system, {} and {} declared (enforced: {})",
+        project_dir(dir).display(),
+        pol.read.len(),
+        yn(got.read || !pol.sandbox)
+    );
+    for r in &pol.read {
+        println!("               {}", r.display());
+    }
+    println!(
+        "file writes:   {} declared (enforced: {})",
+        pol.write.len(),
+        yn(got.write || !pol.sandbox)
+    );
+    for w in &pol.write {
+        println!("               {}", w.display());
+    }
+    if !pol.sandbox {
+        println!("sandbox:       off (--no-sandbox)");
+    }
+    let missing = got.missing(&pol);
+    Ok(if missing.is_empty() || !o.require_sandbox {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
 }
 
 fn load_for_run(dir: &Path) -> Result<Project, String> {
@@ -247,11 +389,15 @@ fn run_cmd(args: &[String]) -> Result<ExitCode, String> {
         return Err("--input must be a JSON object of the unit's inputs".into());
     };
     let mut host = registry(dir, &p, &o)?;
+    let deadline = o
+        .timeout_ms
+        .map(|ms| Instant::now() + Duration::from_millis(ms));
+    if let Some(proc) = host.process.as_mut() {
+        proc.set_deadline(deadline);
+    }
     let limits = Limits {
         budget_usd: o.budget,
-        deadline: o
-            .timeout_ms
-            .map(|ms| Instant::now() + Duration::from_millis(ms)),
+        deadline,
     };
     let r = Runtime::new(&p, &mut host)
         .limits(limits)
@@ -339,6 +485,7 @@ fn main() -> ExitCode {
         Some("fmt") => fmt(&args[1..]),
         Some("run") => run_cmd(&args[1..]),
         Some("test") => test_cmd(&args[1..]),
+        Some("sandbox") => sandbox_cmd(&args[1..]),
         Some("-V" | "--version") => {
             println!("graft {}", env!("CARGO_PKG_VERSION"));
             Ok(ExitCode::SUCCESS)

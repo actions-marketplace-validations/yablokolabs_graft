@@ -32,17 +32,20 @@
 //!
 //! or `{"id": 1, "error": "message"}`. `usd` is optional; when present it is
 //! what the call really cost and counts against the budget. The effects are
-//! sent so the program can refuse calls it was not set up for. They are
-//! declared, not sandboxed: Graft cannot stop a process host from touching
-//! the network or the disk.
+//! sent so the program can refuse calls it was not set up for, and Graft
+//! enforces them where the platform allows: see [`crate::sandbox`] for the
+//! time, memory, CPU, network and file limits a process host runs under.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Child, ChildStdin, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::time::{Duration, Instant};
 
 use crate::model::{value, Effects};
 use crate::project::HostFn;
+use crate::sandbox::{self, Policy, Protections};
 use crate::types::{time_to_unix, unix_to_time, Ty, Value};
 use crate::yaml::{parse, Node};
 
@@ -294,43 +297,126 @@ pub fn conform_args(
     Ok(out)
 }
 
-/// A program that answers host calls over JSON lines.
+/// A program that answers host calls over JSON lines, run under the limits
+/// and sandbox of a [`Policy`].
 pub struct Process {
     child: Child,
-    stdin: ChildStdin,
-    stdout: BufReader<ChildStdout>,
+    stdin: Option<ChildStdin>,
+    lines: Receiver<std::io::Result<String>>,
     next_id: u64,
+    guard: sandbox::Guard,
+    policy: Policy,
+    protections: Protections,
+    deadline: Option<Instant>,
+    stopped: Option<String>,
 }
 
 impl Process {
-    /// Start `cmd` through the system shell.
+    /// Start `cmd` through the system shell with the default [`Policy`]: no
+    /// network, reads limited to the system and the current directory, no
+    /// writes, 2 GiB of memory, 60 s of CPU and 30 s per call.
     pub fn spawn(cmd: &str) -> Result<Process, String> {
-        let mut c = if cfg!(windows) {
-            let mut c = Command::new("cmd");
-            c.args(["/C", cmd]);
-            c
-        } else {
-            let mut c = Command::new("sh");
-            c.args(["-c", cmd]);
-            c
-        };
+        Process::spawn_with(cmd, &Policy::default(), Path::new("."))
+    }
+
+    /// Start `cmd` under `policy`. `project` is the project directory; the
+    /// host may read it.
+    pub fn spawn_with(cmd: &str, policy: &Policy, project: &Path) -> Result<Process, String> {
+        let project = project
+            .canonicalize()
+            .unwrap_or_else(|_| project.to_path_buf());
+        let (mut c, mut protections, mut guard) = sandbox::command(cmd, policy, &project);
         let mut child = c
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
             .spawn()
             .map_err(|e| format!("cannot start host process `{cmd}`: {e}"))?;
+        guard.attach(&child, policy);
+        #[cfg(windows)]
+        if !guard.attached() {
+            protections.memory = false;
+            protections.cpu = false;
+        }
+        #[cfg(not(windows))]
+        let _ = &mut protections;
         let stdin = child.stdin.take().ok_or("host process has no stdin")?;
-        let stdout = BufReader::new(child.stdout.take().ok_or("host process has no stdout")?);
+        let stdout = child.stdout.take().ok_or("host process has no stdout")?;
+        let (tx, lines) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut r = BufReader::new(stdout);
+            loop {
+                let mut line = String::new();
+                match r.read_line(&mut line) {
+                    Ok(0) => break,
+                    Ok(_) => {
+                        if tx.send(Ok(line)).is_err() {
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        let _ = tx.send(Err(e));
+                        break;
+                    }
+                }
+            }
+        });
         Ok(Process {
             child,
-            stdin,
-            stdout,
+            stdin: Some(stdin),
+            lines,
             next_id: 1,
+            guard,
+            policy: policy.clone(),
+            protections,
+            deadline: None,
+            stopped: None,
         })
     }
 
+    /// The protections in force for this process.
+    pub fn protections(&self) -> &Protections {
+        &self.protections
+    }
+
+    /// The policy the process was started with.
+    pub fn policy(&self) -> &Policy {
+        &self.policy
+    }
+
+    /// Stop waiting for an answer at `deadline`, even if the per-call
+    /// timeout is longer. A run's `--timeout-ms` sets this.
+    pub fn set_deadline(&mut self, deadline: Option<Instant>) {
+        self.deadline = deadline;
+    }
+
+    fn stop(&mut self, why: String) -> String {
+        self.guard.kill(&mut self.child);
+        let _ = self.child.wait();
+        self.stdin = None;
+        self.stopped = Some(why.clone());
+        why
+    }
+
+    /// Why the process ended, once it has.
+    fn exit_reason(&mut self) -> String {
+        let start = Instant::now();
+        loop {
+            match self.child.try_wait() {
+                Ok(Some(st)) => return describe_exit(st),
+                Ok(None) if start.elapsed() < Duration::from_millis(500) => {
+                    std::thread::sleep(Duration::from_millis(10))
+                }
+                _ => return "closed its output without answering".into(),
+            }
+        }
+    }
+
     fn call(&mut self, decl: &HostFn, args: &BTreeMap<String, Value>) -> Result<Reply, HostError> {
+        let fail = |m: String| HostError::Failed(format!("host process: {m}"));
+        if let Some(why) = &self.stopped {
+            return Err(fail(format!("was stopped earlier: {why}")));
+        }
         let id = self.next_id;
         self.next_id += 1;
         let req = serde_json::json!({
@@ -339,18 +425,51 @@ impl Process {
             "args": to_json(&Value::Map(args.clone())),
             "effects": effects_json(&decl.effects),
         });
-        let fail = |m: String| HostError::Failed(format!("host process: {m}"));
-        writeln!(self.stdin, "{req}")
-            .and_then(|_| self.stdin.flush())
-            .map_err(|e| fail(format!("write failed: {e}")))?;
-        let mut line = String::new();
-        let n = self
-            .stdout
-            .read_line(&mut line)
-            .map_err(|e| fail(format!("read failed: {e}")))?;
-        if n == 0 {
-            return Err(fail("closed its output without answering".into()));
+        let wrote = match self.stdin.as_mut() {
+            Some(w) => writeln!(w, "{req}").and_then(|_| w.flush()),
+            None => Err(std::io::Error::other("no stdin")),
+        };
+        if wrote.is_err() {
+            let why = self.exit_reason();
+            return Err(fail(self.stop(why)));
         }
+        let now = Instant::now();
+        let mut wait = self.policy.call_timeout;
+        let mut by_deadline = false;
+        if let Some(d) = self.deadline {
+            let left = d.saturating_duration_since(now);
+            if wait.is_none_or(|w| left < w) {
+                wait = Some(left);
+                by_deadline = true;
+            }
+        }
+        let got = match wait {
+            Some(w) => self.lines.recv_timeout(w),
+            None => self
+                .lines
+                .recv()
+                .map_err(|_| RecvTimeoutError::Disconnected),
+        };
+        let line = match got {
+            Ok(Ok(line)) => line,
+            Ok(Err(e)) => return Err(fail(self.stop(format!("read failed: {e}")))),
+            Err(RecvTimeoutError::Timeout) => {
+                let ms = wait.map(|w| w.as_millis()).unwrap_or(0);
+                let what = if by_deadline {
+                    "the run's deadline passed"
+                } else {
+                    "the per-call timeout passed"
+                };
+                return Err(fail(self.stop(format!(
+                    "no answer to `{}` after {ms} ms ({what}); the process was stopped",
+                    decl.name
+                ))));
+            }
+            Err(RecvTimeoutError::Disconnected) => {
+                let why = self.exit_reason();
+                return Err(fail(self.stop(why)));
+            }
+        };
         let v: serde_json::Value = serde_json::from_str(line.trim())
             .map_err(|e| fail(format!("answer is not JSON: {e}")))?;
         if v.get("id").and_then(serde_json::Value::as_u64) != Some(id) {
@@ -383,9 +502,79 @@ impl Process {
     }
 }
 
+/// The policy for a process host serving `hosts`: network if any function
+/// it may serve declares `net`, and the union of their declared `read` and
+/// `write` paths, resolved against the project directory. Functions the
+/// built-ins answer are left out when `builtins` is true. Limits are the
+/// [`Policy`] defaults.
+pub fn process_policy(project: &Path, hosts: &BTreeMap<String, HostFn>, builtins: bool) -> Policy {
+    let base = project_dir(project);
+    let mut p = Policy::default();
+    for h in hosts.values() {
+        if builtins && BUILTINS.iter().any(|(n, _)| *n == h.name) {
+            continue;
+        }
+        p.net |= h.effects.net;
+        p.read.extend(sandbox::resolve(&base, &h.effects.read));
+        p.write.extend(sandbox::resolve(&base, &h.effects.write));
+    }
+    p.read.sort();
+    p.read.dedup();
+    p.write.sort();
+    p.write.dedup();
+    p
+}
+
+/// The directory of a project given as a directory or as a unit file.
+pub fn project_dir(project: &Path) -> std::path::PathBuf {
+    let d = if project.is_dir() {
+        project.to_path_buf()
+    } else {
+        match project.parent() {
+            Some(p) if !p.as_os_str().is_empty() => p.to_path_buf(),
+            _ => Path::new(".").to_path_buf(),
+        }
+    };
+    d.canonicalize().unwrap_or(d)
+}
+
+fn describe_exit(st: std::process::ExitStatus) -> String {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        if let Some(sig) = st.signal() {
+            let what = match sig {
+                libc::SIGXCPU => "it used up its CPU time limit (SIGXCPU)",
+                libc::SIGKILL => "it was killed (SIGKILL), usually by the CPU time limit",
+                libc::SIGSYS => "it made a blocked system call (SIGSYS)",
+                libc::SIGSEGV => "it crashed (SIGSEGV)",
+                libc::SIGABRT => "it aborted (SIGABRT), often after failing to get memory",
+                _ => "it was stopped by a signal",
+            };
+            return format!("exited without answering: {what}, signal {sig}");
+        }
+    }
+    match st.code() {
+        // a shell reports a child killed by signal n as 128 + n
+        #[cfg(unix)]
+        Some(c) if c == 128 + libc::SIGXCPU => {
+            format!("exited without answering: it used up its CPU time limit (code {c})")
+        }
+        #[cfg(unix)]
+        Some(c) if c == 128 + libc::SIGKILL => {
+            format!(
+                "exited without answering: it was killed, usually by the CPU time limit (code {c})"
+            )
+        }
+        Some(c) => format!("exited without answering, with code {c}"),
+        None => "exited without answering".into(),
+    }
+}
+
 impl Drop for Process {
     fn drop(&mut self) {
-        let _ = self.child.kill();
+        self.stdin = None;
+        self.guard.kill(&mut self.child);
         let _ = self.child.wait();
     }
 }
