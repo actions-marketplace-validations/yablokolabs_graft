@@ -1,0 +1,22 @@
+[
+ {
+  "id": "hook",
+  "text": "Programming languages were built by humans, to instruct machines. Now A.I. writes the code. So the code needs a form of its own."
+ },
+ {
+  "id": "what",
+  "text": "Graft is that form. Each unit is plain YAML with one canonical spelling, its effects written out, and a hash of its interface."
+ },
+ {
+  "id": "guess",
+  "text": "A model's answer is typed Uncertain. Treat it as a fact, and the checker stops you. Open choices stay as holes, and ship refuses them."
+ },
+ {
+  "id": "proof",
+  "text": "In a simulated benchmark, Python hit merge conflicts on up to fifteen percent of parallel edits. Graft, under one percent. And it caught all thirty seeded bugs."
+ },
+ {
+  "id": "outro",
+  "text": "Graft. A program form for code that A.I. writes."
+ }
+]

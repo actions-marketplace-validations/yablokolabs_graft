@@ -85,9 +85,20 @@ fn print_report(r: &graft::check::Report, units: usize) {
         .count();
     let holed = r.holes.values().filter(|h| !h.is_empty()).count();
     println!(
-        "\n{units} units, {} errors, {warnings} warnings, {holed} units waiting on holes",
-        r.errors()
+        "\n{}, {}, {}, {} waiting on holes",
+        count(units, "unit"),
+        count(r.errors(), "error"),
+        count(warnings, "warning"),
+        count(holed, "unit")
     );
+}
+
+fn count(n: usize, word: &str) -> String {
+    if n == 1 {
+        format!("1 {word}")
+    } else {
+        format!("{n} {word}s")
+    }
 }
 
 fn main() -> ExitCode {
@@ -115,10 +126,16 @@ fn main() -> ExitCode {
                     for d in r.diags.iter().filter(|d| d.severity == Severity::Error) {
                         println!("{d}");
                     }
-                    println!("\nrefused: {id} cannot ship while the project has {errors} errors");
+                    println!(
+                        "\nrefused: {id} cannot ship while the project has {}",
+                        count(errors, "error")
+                    );
                     Ok(ExitCode::from(1))
                 } else if !holes.is_empty() {
-                    println!("refused: {id} depends on {} open hole(s):", holes.len());
+                    println!(
+                        "refused: {id} depends on {}:",
+                        count(holes.len(), "open hole")
+                    );
                     for h in holes {
                         let (unit, hole) = h.split_once('#').unwrap_or((&h, ""));
                         let detail = p
