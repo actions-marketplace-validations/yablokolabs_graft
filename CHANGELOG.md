@@ -6,7 +6,7 @@ All notable changes to Graft are listed here. The format follows
 (0.x) may change the unit format or the CLI; `graft fmt --check` tells you
 when a file needs rewriting.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-12
 
 First version that runs programs, not only checks them.
 
