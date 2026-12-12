@@ -356,3 +356,17 @@ fn cli_test_and_run_exit_codes() {
         .unwrap();
     assert_eq!(out.status.code(), Some(2));
 }
+
+#[test]
+fn std_host_yaml_matches_the_builtins() {
+    let src =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/std/host.yaml")).unwrap();
+    let decls = graft::project::load_hosts(&src).unwrap();
+    let names: Vec<&str> = graft::host::BUILTINS.iter().map(|(n, _)| *n).collect();
+    for n in &names {
+        assert!(decls.contains_key(*n), "{n} has no declaration");
+    }
+    for n in decls.keys() {
+        assert!(names.contains(&n.as_str()), "{n} has no built-in");
+    }
+}

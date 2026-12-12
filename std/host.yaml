@@ -1,0 +1,60 @@
+# Signatures of the host functions built into `graft run` and `graft test`.
+# Copy the ones a project uses into its host.yaml; Graft checks every call
+# against the declaration there.
+host/datetime.parse:
+  # ISO 8601 text with Z or an offset (or no zone when zone is UTC), to UTC
+  # with whole seconds, like 2026-12-13T00:47:00Z
+  in:
+    text: String
+    zone: String
+  out: Time<UTC>
+  effects: {}
+host/list.length:
+  in:
+    items: List<Int>
+  out: Int
+  effects: {}
+host/math.add:
+  # integers stay integers and fail on overflow; any float makes a float
+  in:
+    a: Int
+    b: Int
+  out: Int
+  effects: {}
+host/math.mul:
+  in:
+    a: Int
+    b: Int
+  out: Int
+  effects: {}
+host/text.contains:
+  in:
+    part: String
+    text: String
+  out: Bool
+  effects: {}
+host/text.length:
+  # in Unicode scalar values
+  in:
+    text: String
+  out: Int
+  effects: {}
+host/text.lower:
+  in:
+    text: String
+  out: String
+  effects: {}
+host/text.trim:
+  in:
+    text: String
+  out: String
+  effects: {}
+host/uncertain.at_least:
+  # value.value when value.confidence >= min_confidence, else fallback
+  in:
+    fallback: Label
+    min_confidence: Confidence
+    value: Uncertain<Label>
+  out: Label
+  unwraps: true
+  effects: {}

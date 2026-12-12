@@ -1,0 +1,7 @@
+# Canonical units are compared byte for byte, so keep LF everywhere.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.mp4 binary
+*.wav binary

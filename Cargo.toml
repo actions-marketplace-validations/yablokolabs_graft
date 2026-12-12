@@ -2,10 +2,14 @@
 name = "graft"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.88"
 description = "A canonical program form for agents, with a thin view for people"
 license = "MIT"
 repository = "https://github.com/yablokolabs/graft"
 readme = "README.md"
+homepage = "https://github.com/yablokolabs/graft"
+documentation = "https://github.com/yablokolabs/graft#readme"
+exclude = ["docs/media/*", "docs/diagrams/*", "assets/*", "bench/*", "/.github"]
 keywords = ["agents", "yaml", "checker", "llm", "dsl"]
 categories = ["development-tools", "command-line-utilities"]
 

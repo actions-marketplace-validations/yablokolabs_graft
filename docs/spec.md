@@ -83,6 +83,8 @@ parse-ts  text: String -> at: Time<UTC>
   checks    1 example, 1 property
 ```
 
+This first example is kept as it was written, and it is wrong on purpose: `datetime.parse` accepts any year from 0 to 9999, so the promise `at.year >= 1970` does not hold. `graft test` finds a counterexample within a few random inputs. The working version in [`examples/intent/units/parse-ts.yaml`](../examples/intent/units/parse-ts.yaml) promises `at.second == text.second` instead.
+
 ## Effects, not contracts
 
 "No wall-clock read" is an effect, not a promise about values. The split is strict:

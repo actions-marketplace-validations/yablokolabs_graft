@@ -13,7 +13,7 @@ Now AI writes the code. So the code needs a form of its own.</b></p>
   <sub>Silent preview. <a href="docs/media/graft-demo.mp4">Watch the narrated video (MP4, 44 s)</a>.</sub>
 </p>
 
-Graft is that form. A program is a set of small units. Each unit is plain YAML with exactly one canonical spelling, its effects written out in full, and a hash of its interface. People read a thin view of it; agents write the units; a checker in Rust enforces the rules.
+Graft is that form. A program is a set of small units. Each unit is plain YAML with exactly one canonical spelling, its effects written out in full, and a hash of its interface. People read a thin view of it; agents write the units; a checker in Rust enforces the rules before the program runs, and an interpreter enforces them again while it runs.
 
 Three ideas carry it:
 
@@ -69,25 +69,107 @@ error[uncertain] bad/sneaky-unwrap: body step 1 (host/uncertain.at_least): `host
 8 units, 7 errors, 1 warning, 2 units waiting on holes
 ```
 
-## Quick start
+## Install
+
+You need Rust 1.88 or newer ([rustup.rs](https://rustup.rs)).
+
+```sh
+cargo install --git https://github.com/yablokolabs/graft --locked
+graft --version
+```
+
+Or build from a clone:
 
 ```sh
 git clone https://github.com/yablokolabs/graft && cd graft
-cargo build --release
+cargo build --release --locked
 ./target/release/graft check examples/intent
 ```
 
 ```text
-graft fmt [--check] <file|dir>...   rewrite units in canonical form (writes iface)
-graft check <dir>                   run every check: holes, effects, Uncertain<T>, checks, contracts
-graft ship <dir> <unit-id>          refuse if the unit has errors or depends on any hole
-graft view <file>                   print the human view
-graft unview <file>                 turn a human view back into canonical YAML
-graft iface <file>                  print the interface hash
-graft merge <base> <ours> <theirs>  three-way merge by field; prints the result
+graft fmt [--check] <file|dir>...    rewrite units in canonical form (writes iface)
+graft check <dir>                    run every check: holes, effects, Uncertain<T>, checks, contracts
+graft run <dir> <unit-id> [options]  run a unit and print its outputs as JSON
+graft test <dir> [unit-id] [options] run example and property checks
+graft ship <dir> <unit-id>           refuse if the unit has errors or depends on any hole
+graft view <file>                    print the human view
+graft unview <file>                  turn a human view back into canonical YAML
+graft iface <file>                   print the interface hash
+graft merge <base> <ours> <theirs>   three-way merge by field; prints the result
 ```
 
-`graft check` exits 1 when there are errors. `graft ship` exits 1 when it refuses.
+Exit codes: 0 when everything passed, 1 when checks, tests or a run failed (or `ship` refused), 2 for bad usage.
+
+## Run it
+
+`graft run` executes a unit. Inputs are JSON; open holes must be filled with `--hole`:
+
+```console
+$ graft run examples/intent yabloko/classify-intent --input '{"text":"Please stop my subscription"}'
+error: open hole error in yabloko/classify-intent: step 2 (yabloko/confirm-label): hole `yabloko/classify-intent#threshold` is open (no data yet on the cost of a wrong label). Fill it with --hole yabloko/classify-intent#threshold=VALUE; options: 0.7, 0.9
+
+$ graft run examples/intent yabloko/classify-intent --input '{"text":"Please stop my subscription"}' \
+    --hole 'yabloko/classify-intent#threshold=0.9' --budget-usd 0.01 --trace
+call host/llm.classify in yabloko/classify-intent args {"labels":["cancel","other","refund"],"text":"Please stop my subscription"} -> {"confidence":0.93,"value":"cancel"} ($0.00011)
+call host/uncertain.at_least in yabloko/classify-intent > yabloko/confirm-label args {"fallback":"other","min_confidence":0.9,"value":{"confidence":0.93,"value":"cancel"}} -> "cancel" ($0)
+spent $0.00011
+{
+  "label": "cancel"
+}
+```
+
+While it runs, Graft checks again what `graft check` proved, so a project that skipped the checker, or a host that misbehaves, still cannot get past it:
+
+- inputs, every host result and every output must match their declared types. A model host that returns a bare `"cancel"` where `Uncertain<Label>` was declared stops the run;
+- a call that needs an effect the caller does not declare is refused, and only `unwraps` units may call `unwraps` host functions;
+- contract clauses are evaluated on every call;
+- `--budget-usd` refuses a call before it starts if its declared price would take spending past the budget, and stops the run if a host reports a higher real price. A unit's own `cost.usd` is a ceiling on what it and everything it calls may spend;
+- `--timeout-ms` sets a wall-clock deadline, checked between steps.
+
+### Host functions
+
+Graft calls code it does not contain through host functions. `host.yaml` declares their signatures and effects; at run time they are answered, in this order, by:
+
+1. **`fixtures.yaml`** in the project: recorded calls matched on exact arguments, with an optional `usd` cost. Use these for tests and for anything slow, costly or random, such as model calls ([example](examples/intent/fixtures.yaml)).
+2. **Built-ins** written in Rust: `datetime.parse`, `uncertain.at_least`, and small text, list and math helpers. Their signatures are in [`std/host.yaml`](std/host.yaml); copy the ones you use into your `host.yaml`.
+3. **A process** started with `--host-cmd`, in any language. It reads one JSON request per line on stdin and writes one answer per line on stdout:
+
+```json
+{"id": 1, "fn": "host/llm.classify", "args": {"labels": ["cancel", "other", "refund"], "text": "I want my money back"}, "effects": {"llm": true, "net": true, "clock": false, "money": false, "random": false, "read": [], "write": []}}
+{"id": 1, "ok": {"confidence": 0.9, "value": "refund"}, "usd": 0.00012}
+```
+
+An answer is either `ok` (with an optional real `usd` cost) or `{"id": 1, "error": "message"}`; `"error": "missing"` means the process does not implement that function. [`examples/intent/keyword_host.py`](examples/intent/keyword_host.py) is a 30-line host that answers the intent example offline:
+
+```sh
+graft run examples/intent yabloko/classify-intent --input '{"text":"I want my money back"}' \
+  --hole 'yabloko/classify-intent#threshold=0.7' --host-cmd 'python3 examples/intent/keyword_host.py'
+```
+
+## Test it
+
+`graft test` runs every check through the interpreter. Example checks run once for each combination of hole options (up to 16), so an open policy choice is tested on every value it might take. Property checks (`for_all` / `expect`) run on 100 seeded random inputs each; the contract is checked on every call too. A check whose host function has no implementation is reported as skipped, never as passed.
+
+```console
+$ graft test examples/intent
+pass yabloko/classify-intent check 1 (example) with yabloko/classify-intent#threshold=0.7
+pass yabloko/classify-intent check 1 (example) with yabloko/classify-intent#threshold=0.9
+pass yabloko/confirm-label check 1 (example)
+pass yabloko/confirm-label check 2 (example)
+pass yabloko/parse-ts check 1 (example)
+pass yabloko/parse-ts check 2 (property `at.length == 20`)
+
+6 passed, 0 failed, 0 skipped
+```
+
+Property tests earn their keep. The first version of the `parse-ts` example promised `at.year >= 1970`, and the checker could not see why that was wrong. `graft test` found it on its fifth random input:
+
+```text
+FAIL yabloko/parse-ts check 2 (property `at.year >= 1970`)
+      case 5 of 100 (base seed 444300617332) on input {"text":"1591-01-15T21:33:05Z"}: contract error in yabloko/parse-ts: contract `at.year >= 1970` is false for {"at":"1591-01-15T21:33:05Z","text":"1591-01-15T21:33:05Z"}
+```
+
+Use `--seed` to reproduce a run and `--cases` to run more.
 
 ## What a unit looks like
 
@@ -178,12 +260,12 @@ Diagrams are made with [diagram-design](https://github.com/cathrynlavery/diagram
 |---|---|
 | Load | Strict YAML: no tabs, anchors, aliases, tags or duplicate keys; no unknown fields; any plain scalar that could load as another type (`no`, `2:30`, dates) is an error. |
 | Canonical | The file must be byte-identical to what the emitter writes, and `iface` must match. |
-| Resolve | Every call names a known unit or host function with the right argument names, every value read is bound earlier, and there are no call cycles. |
+| Resolve | Every call names a known unit or host function with the right argument names, every value read is bound earlier (`$step.field` for one output of a unit with several), and there are no call cycles. |
 | Holes | Every declared hole is used; units that depend on one, directly or through a callee, are reported and cannot ship. |
-| Effects | A caller declares at least every effect of everything it calls (LLM, net, clock, money, random, reads, writes). |
+| Effects | A caller declares at least every effect of everything it calls (LLM, net, clock, money, random, reads, writes), and its `cost.usd` covers the declared cost of its steps. |
 | Uncertain | `Uncertain<T>` never flows where `T` is expected. Only an `unwraps` unit with an example check may call an unwrapping host function. A literal passed as a `Confidence` is a hidden policy and is rejected. |
-| Checks | Every unit has checks, and properties range over real inputs of the right type. |
-| Contracts | Each example satisfies the unit's own contract, and each contract clause is exercised by at least one example. |
+| Checks | Every unit has checks, properties range over real inputs of the right type, and every name and accessor in a property fits the declared types. |
+| Contracts | Contract clauses fit the declared types, each example satisfies them, and each clause is exercised by at least one example. |
 
 ## How `iface` works
 
@@ -191,21 +273,31 @@ Diagrams are made with [diagram-design](https://github.com/cathrynlavery/diagram
 
 ## Status
 
-This is a working prototype of the checker and tools, not a runtime.
+Version 0.1.0. Graft checks, runs and tests programs, and the format is stable enough to try on real work. It is not 1.0: before 1.0 a minor version may change the unit format (`graft fmt --check` tells you when). See [CHANGELOG.md](CHANGELOG.md).
 
-- Host functions are signatures in `host.yaml`. Graft does not run host code, so example checks are validated against types and contracts, not executed.
-- Properties (`for_all` / `expect`) are parsed and type-checked but not run.
-- No generics beyond `Uncertain<T>`. Calls to units with more than one output are not supported yet.
-- `cost` is a hint, never enforced.
-- The human view differs a little from the sketch in the spec so that it can be turned back into the exact canonical form.
+How it is tested: 41 tests run on Linux, macOS and Windows on every push ([CI](.github/workflows/ci.yml)), plus a build on the minimum Rust version. Six of them are property-based tests of the canonical form, the view, the parsers and the merge; CI runs them with 20,000 random cases each.
 
-The full design is in [`docs/spec.md`](docs/spec.md).
+## Limits
+
+These are true today, and each is a reason to read the code before trusting it with something that matters:
+
+- **Process hosts are not sandboxed.** Graft enforces effects on every call it makes, but a program started with `--host-cmd` can reach the network or the disk whatever the unit declares. See [SECURITY.md](SECURITY.md).
+- **The deadline is checked between steps.** A host call that hangs is not interrupted.
+- **`cost.time` is not enforced.** Only `cost.usd` is metered, and only as well as hosts declare and report their prices.
+- **Bodies are straight lines of calls.** There are no branches or loops inside a unit; put them in a host function or split the unit.
+- **Expressions compare; they do not compute.** Contracts and properties have `== != < <= > >=`, `in`, `and`, `or`, `not` and accessors, but no arithmetic.
+- **Property tests do not shrink.** A failure reports the seed and the input it failed on, not a minimal one. Generated named types (such as `Label`) are random words.
+- **`datetime.parse` knows UTC and numeric offsets only**, not named zones like `Europe/London`.
+- **Not yet published.** There is no crates.io release and there are no prebuilt binaries; install from Git as above.
+- **Young code.** One team wrote it, nobody has audited it, and it has no users in production yet.
+
+The full design is in [`docs/spec.md`](docs/spec.md). The human view differs a little from the sketch in the spec so that it can be turned back into the exact canonical form.
 
 ## Four honest problems
 
 1. **Contracts are hard.** Most real code has no clean promise. Start with holes, effects and `Uncertain<T>`, and add contracts where they cost little.
 2. **Review.** A person cannot read a graph. A good renderer matters more than anything else here.
-3. **Cost models lie.** A declared `1us` or `$0.0002` is a guess. Treat it as a hint and measure the real one.
+3. **Cost models lie.** A declared `1us` or `$0.0002` is a guess. Graft enforces the money you declare, but have hosts report the real price, and measure.
 4. **Confidence is not calibration.** A model saying 0.9 does not mean it is right 90% of the time. Tune `unwraps` units on evals, not on the model's own score.
 
 ## Credits and licence
