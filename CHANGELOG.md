@@ -6,6 +6,13 @@ All notable changes to Graft are listed here. The format follows
 (0.x) may change the unit format or the CLI; `graft fmt --check` tells you
 when a file needs rewriting.
 
+## [0.2.1] - 2026-12-13
+
+### Added
+
+- GitHub Action that installs the release binary and runs `graft check`
+  in CI, with `path` and `version` inputs.
+
 ## [0.2.0] - 2026-12-12
 
 Process hosts run in a sandbox, and the benchmark uses real agent edits

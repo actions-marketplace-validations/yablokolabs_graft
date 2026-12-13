@@ -105,6 +105,24 @@ graft merge <base> <ours> <theirs>   three-way merge by field; prints the result
 
 Exit codes: 0 when everything passed, 1 when checks, tests or a run failed (or `ship` refused), 2 for bad usage.
 
+## GitHub Action
+
+```yaml
+name: Graft
+on: [pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yablokolabs/graft@v0.2.1
+        with:
+          path: .
+```
+
+The action installs the release binary (Linux x64, macOS x64 and arm64), runs `graft check`, and fails the job when any unit has errors. Set `version` to pin a different Graft release.
+
 ## Run it
 
 `graft run` executes a unit. Inputs are JSON; open holes must be filled with `--hole`:

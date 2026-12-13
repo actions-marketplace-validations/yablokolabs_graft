@@ -1,0 +1,59 @@
+name: Graft Check
+description: Check Graft program units for open holes, undeclared effects and misused Uncertain values
+author: Yabloko Labs
+
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  path:
+    description: Directory containing Graft units
+    required: false
+    default: .
+  version:
+    description: Graft version to install (defaults to the action's release, otherwise the latest release)
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install Graft
+      shell: bash
+      env:
+        GRAFT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        version="${GRAFT_VERSION#v}"
+        if [ -z "$version" ]; then
+          version="${GITHUB_ACTION_REF#v}"
+        fi
+        case "$version" in
+          "" | main | master)
+            version=$(curl -fsSL https://api.github.com/repos/yablokolabs/graft/releases/latest \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')
+            ;;
+        esac
+
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) target="x86_64-unknown-linux-gnu" ;;
+          macOS-X64) target="x86_64-apple-darwin" ;;
+          macOS-ARM64) target="aarch64-apple-darwin" ;;
+          *)
+            echo "::error::Graft action supports Linux x64 and macOS (x64, arm64); got $RUNNER_OS-$RUNNER_ARCH"
+            exit 1
+            ;;
+        esac
+
+        url="https://github.com/yablokolabs/graft/releases/download/v${version}/graft-v${version}-${target}.tar.gz"
+        mkdir -p "$RUNNER_TEMP/graft"
+        curl -fsSL "$url" | tar -xz -C "$RUNNER_TEMP/graft" --strip-components=1
+        echo "$RUNNER_TEMP/graft" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/graft/graft" --version
+
+    - name: Check units
+      shell: bash
+      env:
+        GRAFT_PATH: ${{ inputs.path }}
+      run: graft check "$GRAFT_PATH"
